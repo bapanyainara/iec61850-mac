@@ -84,7 +84,12 @@ log "building CIEC61850.xcframework and example servers (this takes a while)"
 # --- Xcode project --------------------------------------------------------
 if [ -f "$ROOT/project.yml" ] && have_tool xcodegen; then
     log "generating KujangIEC61850.xcodeproj"
-    (cd "$ROOT" && "$TOOLS/bin/xcodegen" generate)
+    if command -v xcodegen >/dev/null 2>&1; then
+        XCODEGEN_BIN="$(command -v xcodegen)"
+    else
+        XCODEGEN_BIN="$TOOLS/bin/xcodegen"
+    fi
+    (cd "$ROOT" && "$XCODEGEN_BIN" generate)
 fi
 
 cat <<'EOF'
