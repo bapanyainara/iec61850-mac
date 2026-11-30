@@ -18,16 +18,16 @@ project:
 	$(XCODEGEN) generate
 
 app: project
-	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+	xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
 		-configuration Debug -derivedDataPath .deps/DerivedData build
 
 app-release: project
-	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+	xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
 		-configuration Release -derivedDataPath .deps/DerivedData \
 		ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
 
 app-test: project
-	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+	xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
 		-configuration Debug -derivedDataPath .deps/DerivedData test
 
 # SwiftPM needs --disable-sandbox in restricted environments (nested

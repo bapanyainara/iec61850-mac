@@ -5,7 +5,7 @@
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
 
 import XCTest
-@testable import KujangIEC61850
+
 
 final class CSVWriterTests: XCTestCase {
     func testHeaderAndPlainCells() {
