@@ -21,8 +21,8 @@ concurrency:
 
 jobs:
   build-lib:
-    name: libiec61850 XCFramework (macOS 14)
-    runs-on: macos-14
+    name: libiec61850 XCFramework (macOS 15)
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +50,7 @@ jobs:
 
   kit-tests:
     name: IEC61850Kit unit + integration tests
-    runs-on: macos-14
+    runs-on: macos-15
     needs: build-lib
     steps:
       - uses: actions/checkout@v4
@@ -80,8 +80,8 @@ jobs:
         run: ./scripts/run-test-ieds.sh stop
 
   app:
-    name: Build + unit-test app (macOS 14, universal Release)
-    runs-on: macos-14
+    name: Build + unit-test app (macOS 15, universal Release)
+    runs-on: macos-15
     needs: build-lib
     steps:
       - uses: actions/checkout@v4

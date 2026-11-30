@@ -16,8 +16,8 @@ permissions:
 
 jobs:
   release:
-    name: DMG + checksums (macOS 14, universal)
-    runs-on: macos-14
+    name: DMG + checksums (macOS 15, universal)
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:

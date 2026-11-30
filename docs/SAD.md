@@ -418,7 +418,7 @@ flowchart LR
     tag[tag v*] --> rel[release.yml: archive, ad-hoc sign,<br/>DMG, SHA-256, GitHub Release]
 ```
 
-- Runners: `macos-14` and `macos-15` (both architectures where available; universal build verified with `lipo -info`).
+- Runners: `macos-15` (`macos-14` was retired by GitHub in Nov 2026 — runs were cancelled with "configuration not supported"). The deployment target stays macOS 14; universal build verified with `lipo -info`.
 - Cache: `.deps/` keyed on `Vendor/*.lock` + script hash.
 - Integration tests run example servers on high ports (e.g. `server_example_basic_io 10102`) in background steps; GOOSE/SV tests that need BPF run only where the runner permits `sudo` (GitHub-hosted macOS runners allow passwordless sudo) and otherwise are skipped with a visible notice. **[OQ-17: confirm BPF behaviour on hosted runners in first CI iteration]**
 - `release.yml` needs no secrets in Stage 1. Developer ID / notarization steps are present but disabled until a Kujang-owned account exists; their secrets will live only in a protected, tag-triggered environment.
