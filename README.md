@@ -82,26 +82,38 @@ You only need to do this once per downloaded version. Developer ID signing and n
 
 ## Build from source
 
-Prerequisites: Xcode 16+ (Swift 6), CMake ≥ 3.20, Ninja.
+Prerequisites: Xcode 16+ (Swift 6), CMake ≥ 3.20 (Ninja recommended).
 
 ```bash
 brew install cmake ninja
-git clone https://github.com/bapanyainara/iec61850-mac.git
+git clone --recurse-submodules https://github.com/bapanyainara/iec61850-mac.git
 cd iec61850-mac
-./scripts/bootstrap.sh        # clones libiec61850 at the pinned tag, builds a universal
-                              # CIEC61850.xcframework and the libiec61850 example servers
-open KujangIEC61850.xcodeproj # build & run the "Kujang IEC 61850" scheme
+./scripts/bootstrap.sh        # builds a universal CIEC61850.xcframework
+                              # (arm64 + x86_64) and the example servers,
+                              # then generates KujangIEC61850.xcodeproj
+make app                      # or: open KujangIEC61850.xcodeproj and run
+open .deps/DerivedData/Build/Products/Debug/"Kujang IEC 61850.app"
 ```
+
+`./scripts/bootstrap.sh` downloads pinned build tools (ninja, XcodeGen) into
+`.deps/tools` when they are missing, so only CMake and Xcode are required.
+Optional TLS: `./scripts/bootstrap.sh --with-tls` fetches mbedTLS 3.6
+(SHA-256 pinned in `Vendor/mbedtls.lock`).
 
 Run the tests (they start libiec61850's example servers on localhost as test IEDs):
 
 ```bash
-./scripts/run-test-ieds.sh start
+./scripts/run-test-ieds.sh start   # IED-BASIC :10102, IED-CTRL :10103, IED-AUTH :10104
 swift test --package-path Packages/IEC61850Kit
 ./scripts/run-test-ieds.sh stop
 ```
 
-Optional TLS: `./scripts/bootstrap.sh --with-tls` downloads mbedTLS into `third_party/mbedtls` as described in the libiec61850 README.
+Package an ad-hoc-signed DMG (no Apple developer account needed):
+
+```bash
+make app-release
+./scripts/package-dmg.sh
+```
 
 Architecture: libiec61850 (C) → `IEC61850Kit` (Swift actors, async/await) → view models → SwiftUI. Details in [docs/SAD.md](docs/SAD.md).
 

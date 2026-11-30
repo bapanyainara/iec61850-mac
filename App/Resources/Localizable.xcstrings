@@ -1,0 +1,32 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Kujang IEC 61850" : {
+      "comment" : "Application name"
+    },
+    "New Connection" : {
+      "comment" : "Welcome window primary action"
+    },
+    "Connect" : { "comment" : "Connection action" },
+    "Disconnect" : { "comment" : "Connection action" },
+    "Connected" : { "comment" : "Connection state chip" },
+    "Connecting" : { "comment" : "Connection state chip" },
+    "Connection lost" : { "comment" : "Connection state chip" },
+    "Disconnected" : { "comment" : "Connection state chip" },
+    "Read" : { "comment" : "Data menu / toolbar action" },
+    "Write" : { "comment" : "Data menu / toolbar action" },
+    "Add to Watch" : { "comment" : "Watch list action" },
+    "Export CSV" : { "comment" : "Export action" },
+    "Good" : { "comment" : "Quality chip" },
+    "Invalid" : { "comment" : "Quality chip" },
+    "Questionable" : { "comment" : "Quality chip" },
+    "Stale" : { "comment" : "Watch list stale indicator" },
+    "Operate" : { "comment" : "Control action" },
+    "Cancel" : { "comment" : "Cancel action" },
+    "Select" : { "comment" : "SBO control step" },
+    "Built on libiec61850 by MZ Automation · GPL-3.0" : {
+      "comment" : "Welcome window footer"
+    }
+  },
+  "version" : "1.0"
+}
