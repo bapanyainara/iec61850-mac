@@ -442,6 +442,8 @@ flowchart LR
 | ADR-008 | Two editions from one source tree: Direct (DMG, full features) and App Store (sandboxed, no helper/BPF, no L2 GOOSE/SV), selected by `KUJANG_APPSTORE` | Accepted (App Store edition future) |
 | ADR-006 | mbedTLS 3.6 for release builds | Proposed **[OQ-10]** |
 | ADR-007 | Shared `NaraPastel` Swift package across Kujang apps | Proposed |
+| ADR-009 | C callbacks are bridged with Swift `@_cdecl` trampolines in `CIEC61850Shim` instead of a C helper file: SPM cannot cleanly expose a binary target's Clang module to a dependent C target in the same package, and `@_cdecl` functions with C-compatible signatures are assignable to libiec61850 handler typedefs directly. Trampolines only unwrap the box, forward, and return (SAD §5.2 invariant preserved). | Accepted (implemented; replaces the "Kujang C trampolines" sketch in §4.3) |
+| ADR-010 | The Xcode app target does **not** use Xcode's SPM integration. `Packages/IEC61850Kit` stays a normal SPM package (tests run via `swift test`), while the Xcode project compiles the same sources as two static framework targets (`CIEC61850Shim`, `IEC61850Kit`) that link `Frameworks/CIEC61850.xcframework` directly. Rationale: one deterministic `xcodebuild` path for CI/DMG, and local-package SPM resolution proved fragile across Xcode versions. | Accepted (implemented) |
 
 ## 15. Open questions
 OQ-16 (installed artefact layout on macOS), OQ-17 (BPF on hosted runners), OQ-20 (`SMAppService` with ad-hoc signing), plus OQ-5, OQ-10 referenced above and PRD OQ-18/19 (App Store licensing). OQ-1 and OQ-2 were resolved on 2026-11-30.

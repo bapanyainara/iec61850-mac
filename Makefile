@@ -21,8 +21,21 @@ app: project
 	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
 		-configuration Debug -derivedDataPath .deps/DerivedData build
 
+app-release: project
+	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+		-configuration Release -derivedDataPath .deps/DerivedData \
+		ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+
+app-test: project
+	xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+		-configuration Debug -derivedDataPath .deps/DerivedData test
+
+# SwiftPM needs --disable-sandbox in restricted environments (nested
+# sandbox-exec denial); it is a no-op on standard machines/CI.
+SWIFT_TEST_FLAGS ?= --disable-sandbox
+
 unit:
-	swift test --package-path Packages/IEC61850Kit
+	swift test --package-path Packages/IEC61850Kit $(SWIFT_TEST_FLAGS)
 
 test-ieds-start:
 	./scripts/run-test-ieds.sh start
@@ -31,7 +44,7 @@ test-ieds-stop:
 	./scripts/run-test-ieds.sh stop
 
 integration: test-ieds-start
-	swift test --package-path Packages/IEC61850Kit
+	swift test --package-path Packages/IEC61850Kit $(SWIFT_TEST_FLAGS)
 	./scripts/run-test-ieds.sh stop
 
 test: unit integration

@@ -1,0 +1,66 @@
+# Release: on tag v* — build the universal Release app, ad-hoc sign it,
+# package the DMG, publish SHA-256 + Corresponding Source on GitHub Releases
+# (SAD §11 Stage 1; GPLv3 §6 source archive included). No secrets needed.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: DMG + checksums (macOS 14, universal)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache .deps
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
+
+      - name: Build libiec61850 XCFramework
+        run: ./scripts/build-libiec61850.sh
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build universal Release app
+        run: |
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+            -configuration Release -derivedDataPath .deps/DerivedData \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+
+      - name: Package ad-hoc-signed DMG
+        run: ./scripts/package-dmg.sh
+
+      - name: Create Corresponding Source archive (GPLv3 §6)
+        run: |
+          mkdir -p dist
+          git archive --prefix=iec61850-mac-${{ github.ref_name }}/ \
+            -o dist/iec61850-mac-${{ github.ref_name }}-source.tar.gz HEAD
+          shasum -a 256 dist/iec61850-mac-${{ github.ref_name }}-source.tar.gz \
+            > dist/iec61850-mac-${{ github.ref_name }}-source.tar.gz.sha256
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Kujang-IEC61850-*.dmg
+            dist/Kujang-IEC61850-*.dmg.sha256
+            dist/iec61850-mac-*-source.tar.gz
+            dist/iec61850-mac-*-source.tar.gz.sha256
+          generate_release_notes: true

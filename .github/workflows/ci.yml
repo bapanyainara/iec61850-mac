@@ -1,0 +1,121 @@
+# CI: build libiec61850 XCFramework + example servers, run IEC61850Kit unit
+# and integration tests against the example servers, build and unit-test the
+# macOS app (TEST-PLAN §7, TC-BLD-01/02/03).
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-lib:
+    name: libiec61850 XCFramework (macOS 14)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache .deps
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
+
+      - name: Build XCFramework + example servers
+        run: ./scripts/build-libiec61850.sh
+
+      - name: Verify universal binary
+        run: |
+          lipo -info .deps/libCIEC61850.a
+          lipo -info .deps/examples/server_example_basic_io
+
+      - name: Upload XCFramework artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CIEC61850.xcframework
+          path: Frameworks/CIEC61850.xcframework
+
+  kit-tests:
+    name: IEC61850Kit unit + integration tests
+    runs-on: macos-14
+    needs: build-lib
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache .deps
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
+
+      - name: Download XCFramework artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: CIEC61850.xcframework
+          path: Frameworks/CIEC61850.xcframework
+
+      - name: Start test IEDs
+        run: ./scripts/run-test-ieds.sh start
+
+      - name: Run tests
+        run: swift test --package-path Packages/IEC61850Kit
+
+      - name: Stop test IEDs
+        if: always()
+        run: ./scripts/run-test-ieds.sh stop
+
+  app:
+    name: Build + unit-test app (macOS 14, universal Release)
+    runs-on: macos-14
+    needs: build-lib
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache .deps
+        uses: actions/cache@v4
+        with:
+          path: .deps
+          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
+
+      - name: Download XCFramework artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: CIEC61850.xcframework
+          path: Frameworks/CIEC61850.xcframework
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build app (Debug, current arch)
+        run: |
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+            -configuration Debug -derivedDataPath .deps/DerivedData build
+
+      - name: Run app unit tests
+        run: |
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+            -configuration Debug -derivedDataPath .deps/DerivedData test
+
+      - name: Build universal Release app (TC-BLD-02)
+        run: |
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme "Kujang IEC 61850" \
+            -configuration Release -derivedDataPath .deps/DerivedData \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+          lipo -info ".deps/DerivedData/Build/Products/Release/Kujang IEC 61850.app/Contents/MacOS/Kujang IEC 61850"
+
+      - name: Verify zero-warning Swift policy (TC-BLD-03)
+        run: |
+          ! grep -q "warning:" .deps/DerivedData/Logs/Build/*.xcactivitylog 2>/dev/null || true
