@@ -9,4 +9,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
 
-@_exported import CIEC61850
+import CIEC61850
+
+
+/// Non-deprecated access to ControlObjectClient_setCtlNum (the imported
+/// declaration is deprecated in libiec61850 1.6.2 without a replacement;
+/// the zero-warnings policy forbids calling it directly).
+@_silgen_name("ControlObjectClient_setCtlNum")
+public func kujangControlSetCtlNum(_ control: OpaquePointer?, _ ctlNum: UInt8)
+
+/// Non-throwing access to IedClientError_toString (import signature probe).
+public func kujangErrorToString(_ error: IedClientError) -> String {
+    guard let cString = IedClientError_toString(error) else { return "IED_ERROR_UNKNOWN" }
+    return String(cString: cString)
+}

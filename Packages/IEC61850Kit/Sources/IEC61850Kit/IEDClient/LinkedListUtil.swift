@@ -1,0 +1,46 @@
+// LinkedListUtil.swift — safe iteration and destruction of libiec61850
+// LinkedLists (char* or MmsVariableSpecification* elements).
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+import CIEC61850
+
+public enum LinkedListUtil {
+    /// Copies all `char*` elements of a list, then destroys the list and
+    /// frees every element (the library returns malloc'd string copies).
+    public static func strings(_ list: LinkedList?) -> [String] {
+        guard let list else { return [] }
+        defer { LinkedList_destroyDeep(list, free) }
+        var result: [String] = []
+        var element = LinkedList_getNext(list)
+        while let current = element {
+            if let data = current.pointee.data {
+                result.append(String(cString: data.assumingMemoryBound(to: CChar.self)))
+            }
+            element = LinkedList_getNext(current)
+        }
+        return result
+    }
+
+    /// Copies all MmsVariableSpecification* elements of a list.
+    public static func variableSpecifications(_ list: LinkedList?) -> [UnsafeMutablePointer<MmsVariableSpecification>] {
+        guard let list else { return [] }
+        defer { destroy(list) }
+        var result: [UnsafeMutablePointer<MmsVariableSpecification>] = []
+        var element = LinkedList_getNext(list)
+        while let current = element {
+            if let data = current.pointee.data {
+                result.append(data.assumingMemoryBound(to: MmsVariableSpecification.self))
+            }
+            element = LinkedList_getNext(current)
+        }
+        return result
+    }
+
+    /// Destroys a LinkedList without freeing its data elements.
+    public static func destroy(_ list: LinkedList?) {
+        guard let list else { return }
+        LinkedList_destroy(list)
+    }
+}
