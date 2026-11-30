@@ -11,6 +11,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Prevent GitHub from cancelling a previous run of this workflow when a new
+# one starts (runs were observed being cancelled ~1 s after creation).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-lib:
