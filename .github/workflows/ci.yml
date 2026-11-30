@@ -137,6 +137,13 @@ jobs:
             -configuration Debug -derivedDataPath .deps/DerivedData build \
             2>&1 | tee .deps/app-build.log
 
+      - name: Run app unit tests
+        run: |
+          set -o pipefail
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
+            -configuration Debug -derivedDataPath .deps/DerivedData test \
+            2>&1 | tee .deps/app-test.log
+
       - name: Report failure details on PR
         if: failure()
         env:
@@ -151,13 +158,6 @@ jobs:
             echo '```'
           } > /tmp/failure-report.md
           gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
-
-      - name: Run app unit tests
-        run: |
-          set -o pipefail
-          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Debug -derivedDataPath .deps/DerivedData test \
-            2>&1 | tee .deps/app-test.log
 
       - name: Build universal Release app (TC-BLD-02)
         run: |
