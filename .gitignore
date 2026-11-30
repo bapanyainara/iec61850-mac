@@ -25,3 +25,5 @@ dist/
 
 # Local secrets / notes
 .env
+default.profraw
+*.profraw

@@ -390,10 +390,9 @@ public final class SessionViewModel {
                 entry.isStale = false
             }
             // Stale when no successful read within 3 × interval (FR-026).
-            if let lastSuccess = entry.lastSuccess,
-               now.timeIntervalSince(lastSuccess) > entry.interval * 3 {
-                entry.isStale = true
-            }
+            entry.isStale = StaleDetector.isStale(
+                lastSuccess: entry.lastSuccess, interval: entry.interval, now: now
+            )
         }
     }
 

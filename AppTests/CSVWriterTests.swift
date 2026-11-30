@@ -34,3 +34,27 @@ final class CSVWriterTests: XCTestCase {
         XCTAssertEqual(CSVWriter.quote("a\"b"), "\"a\"\"b\"")
     }
 }
+
+final class StaleDetectorTests: XCTestCase {
+    func testStaleAfterThreeIntervals() {
+        let now = Date()
+        let fresh = StaleDetector.isStale(lastSuccess: now.addingTimeInterval(-2.9), interval: 1, now: now)
+        XCTAssertFalse(fresh, "2.9 s since last success must not be stale at 1 s interval")
+        let stale = StaleDetector.isStale(lastSuccess: now.addingTimeInterval(-3.1), interval: 1, now: now)
+        XCTAssertTrue(stale, "3.1 s since last success must be stale at 1 s interval")
+    }
+
+    func testNeverReadIsStale() {
+        XCTAssertTrue(StaleDetector.isStale(lastSuccess: nil, interval: 1))
+    }
+
+    func testCustomInterval() {
+        let now = Date()
+        XCTAssertTrue(
+            StaleDetector.isStale(lastSuccess: now.addingTimeInterval(-31), interval: 10, now: now)
+        )
+        XCTAssertFalse(
+            StaleDetector.isStale(lastSuccess: now.addingTimeInterval(-29), interval: 10, now: now)
+        )
+    }
+}

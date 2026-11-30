@@ -104,6 +104,7 @@ targets:
       # Logic-only app sources compiled into the test module (unhosted tests:
       # runnable via xcodebuild test AND xcrun xctest without a host app).
       - path: App/Support/CSVWriter.swift
+      - path: App/Support/StaleDetector.swift
       - path: App/Support/AppEnvironment.swift
       - path: App/Features/Connections/ProfileStore.swift
     dependencies:

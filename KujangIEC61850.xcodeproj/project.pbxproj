@@ -28,6 +28,7 @@
 		3FCC1B797CB77923893CB185 /* QualityValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091F7979A6CC06CF668BA7F0 /* QualityValue.swift */; };
 		59F5CF35B9A99144C8265B3E /* ControlObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35924450E949C4AD9C30292 /* ControlObject.swift */; };
 		5A7A6BC1B003BF1276D8CBC6 /* DatasetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4285B84A17198F3B62D53DC /* DatasetsView.swift */; };
+		5DCD8D9216878ACAB065DBBF /* StaleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F751543D04CE78AAC39112 /* StaleDetector.swift */; };
 		61E66EB7F0759F698DF196B8 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F508C322C42BA77F96D447 /* AppEnvironment.swift */; };
 		6777ADE24AFD79DA1853AAF0 /* CIEC61850.h in Headers */ = {isa = PBXBuildFile; fileRef = 68A5A6254E6A9E9A8BC9565D /* CIEC61850.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		6A53108FF4535E5DE76F9ABB /* ReportTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E841B0CF39F67F28917DFA3 /* ReportTypes.swift */; };
@@ -44,6 +45,7 @@
 		95C61A28B5F84943DAFE70C1 /* PastelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A027A306DF2D23F4F18645 /* PastelTheme.swift */; };
 		9DF52E2C2EEE1D6D2E97F21A /* WriteValueEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CB027D6AC984819C04A0E9 /* WriteValueEditor.swift */; };
 		A0584B82FEC8987C1051DF19 /* FunctionalConstraint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138D05514A60E4E12D6820E9 /* FunctionalConstraint.swift */; };
+		B2FA29229122DA828014E500 /* StaleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F751543D04CE78AAC39112 /* StaleDetector.swift */; };
 		C2465C41EC3BDA6EE8FCB187 /* ProtocolChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCFE07F77ED145399B078E6A /* ProtocolChip.swift */; };
 		C324C05B2B6A8CFF62BA047C /* IEC61850Kit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */; };
 		C4B907BF0059CBF7A468CEE0 /* IEDClient+Datasets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC6960838DDBF9D18842A45 /* IEDClient+Datasets.swift */; };
@@ -118,6 +120,7 @@
 		3ED3A1C4BB567F48FFE34994 /* CIEC61850Shim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIEC61850Shim.swift; sourceTree = "<group>"; };
 		48BE56CF8EC0548871EC4452 /* IECValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IECValue.swift; sourceTree = "<group>"; };
 		59292C80357B6DD9501795D6 /* CIEC61850.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = CIEC61850.xcframework; path = Frameworks/CIEC61850.xcframework; sourceTree = "<group>"; };
+		61F751543D04CE78AAC39112 /* StaleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaleDetector.swift; sourceTree = "<group>"; };
 		678F38F50F82C55BA23D8B4A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		68A5A6254E6A9E9A8BC9565D /* CIEC61850.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CIEC61850.h; sourceTree = "<group>"; };
 		7056588E19699D2075CC30A4 /* CSVWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVWriterTests.swift; sourceTree = "<group>"; };
@@ -417,6 +420,7 @@
 				80F508C322C42BA77F96D447 /* AppEnvironment.swift */,
 				A508E95E96774B93327A0BFA /* Components.swift */,
 				262C40DD41443DC1B59AC2B5 /* CSVWriter.swift */,
+				61F751543D04CE78AAC39112 /* StaleDetector.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -660,6 +664,7 @@
 				28B29CCDD331EB869B8E38B8 /* SessionViewModel.swift in Sources */,
 				E7F8DE378095115BECFACD2D /* SessionWindowView.swift in Sources */,
 				778C46B671430159A0902F7A /* SettingsView.swift in Sources */,
+				5DCD8D9216878ACAB065DBBF /* StaleDetector.swift in Sources */,
 				F79D72B0F573E90A25D0E637 /* WatchView.swift in Sources */,
 				F25D2E6758EEE79716B689CC /* WelcomeView.swift in Sources */,
 				9DF52E2C2EEE1D6D2E97F21A /* WriteValueEditor.swift in Sources */,
@@ -676,6 +681,7 @@
 				33A22F27421E220EC75E07EF /* ProfileStore.swift in Sources */,
 				7DD2EEF53D6D69539CB58CCD /* ProfileStoreTests.swift in Sources */,
 				C95C04270D84C9B1EBA78152 /* ReportModelTests.swift in Sources */,
+				B2FA29229122DA828014E500 /* StaleDetector.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
