@@ -8,18 +8,18 @@
 
 ## v0.1 — "Bilah" · MMS client core (MVP)
 
-- [ ] `scripts/build-libiec61850.sh` → universal `CIEC61850.xcframework` (libiec61850 v1.6.2.1)
-- [ ] `IEC61850Kit`: `IEDClient` actor, value codec, error mapping, model cache
-- [ ] Connection profiles + Keychain secrets + JSON import/export
-- [ ] IED browser tree (lazy), inspector, search, copy reference
-- [ ] Read / typed write / watch list with polling and stale detection
-- [ ] Control: direct & SBO, normal & enhanced security, cancel, AddCause display
-- [ ] Reports: BRCB/URCB list, configure, enable, GI, live view
-- [ ] Datasets: directory + read values
-- [ ] CSV export (watch, reports) + activity log
-- [ ] Nara Pastel light/dark, VoiceOver & keyboard for primary flows
-- [ ] GitHub Actions: build, unit + integration tests against libiec61850 example servers
-- [ ] Ad-hoc-signed DMG on GitHub Releases + SHA-256; README Gatekeeper bypass steps (no developer account yet)
+- [x] `scripts/build-libiec61850.sh` → universal `CIEC61850.xcframework` (libiec61850 v1.6.2.1)
+- [x] `IEC61850Kit`: `IEDClient` actor, value codec, error mapping, model cache
+- [x] Connection profiles + Keychain secrets + JSON import/export
+- [x] IED browser tree (lazy), inspector, search, copy reference
+- [x] Read / typed write / watch list with polling and stale detection
+- [x] Control: direct & SBO, normal & enhanced security, cancel, AddCause display
+- [x] Reports: BRCB/URCB list, configure, enable, GI, live view
+- [x] Datasets: directory + read values
+- [x] CSV export (watch, reports) + activity log
+- [x] Nara Pastel light/dark, VoiceOver & keyboard for primary flows
+- [x] GitHub Actions: build, unit + integration tests against libiec61850 example servers
+- [x] Ad-hoc-signed DMG on GitHub Releases + SHA-256; README Gatekeeper bypass steps (no developer account yet)
 
 ## v0.2 — "Gagang" · engineering tools
 

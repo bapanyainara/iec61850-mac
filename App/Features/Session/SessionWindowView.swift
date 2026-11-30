@@ -24,6 +24,8 @@ struct SessionWindowView: View {
     private enum SessionTab: String, CaseIterable, Identifiable {
         case browser = "Browser"
         case watch = "Watch"
+        case reports = "Reports"
+        case dataSets = "Datasets"
         var id: String { rawValue }
     }
 
@@ -116,13 +118,18 @@ struct SessionWindowView: View {
             .accessibilityLabel("Add selected object to the watch list")
             .disabled(!canWatch)
 
+            ControlLauncherButton(session: session)
+                .buttonStyle(.borderless)
+
             Picker("Content", selection: $tab) {
                 Text("Browser").tag(SessionTab.browser)
                 Text("Watch").tag(SessionTab.watch)
+                Text("Reports").tag(SessionTab.reports)
+                Text("Datasets").tag(SessionTab.dataSets)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 180)
+            .frame(width: 300)
             .accessibilityLabel("Content tab")
 
             Button {
@@ -232,6 +239,10 @@ struct SessionWindowView: View {
             )
         case .watch:
             WatchView(session: session)
+        case .reports:
+            ReportsView(session: session)
+        case .dataSets:
+            DatasetsView(session: session)
         }
     }
 
