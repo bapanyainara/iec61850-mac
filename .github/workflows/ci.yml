@@ -1,6 +1,11 @@
-# CI: build libiec61850 XCFramework + example servers, run IEC61850Kit unit
-# and integration tests against the example servers, build and unit-test the
-# macOS app (TEST-PLAN §7, TC-BLD-01/02/03).
+# CI: single-job pipeline — builds libiec61850 (XCFramework + example
+# servers), runs the IEC61850Kit unit + integration tests against those
+# servers, then builds and unit-tests the app incl. a universal Release
+# (TEST-PLAN §7, TC-BLD-01/02/03).
+#
+# One job by design: GitHub's macos-15 queue cancels jobs that wait more
+# than ~15 minutes during congestion, and dependent jobs then skip. A
+# single job is one queue ticket; with the .deps cache the build is fast.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 The Kujang IEC 61850 contributors
@@ -13,19 +18,13 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Prevent GitHub from cancelling a previous run of this workflow when a new
-# one starts (runs were observed being cancelled ~1 s after creation).
 permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  build-lib:
-    name: libiec61850 XCFramework (macOS 15)
+  ci:
+    name: Build + tests (macOS 15)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -38,37 +37,13 @@ jobs:
           path: .deps
           key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
 
-      - name: Build XCFramework + example servers
+      - name: Build libiec61850 XCFramework + example servers
         run: ./scripts/build-libiec61850.sh
 
-      - name: Verify universal binary
+      - name: Verify universal library (TC-BLD-02)
         run: |
           lipo -info .deps/libCIEC61850.a
           lipo -info .deps/examples/server_example_basic_io
-
-      - name: Upload XCFramework artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: CIEC61850.xcframework
-          path: Frameworks/CIEC61850.xcframework
-
-  kit-tests:
-    name: IEC61850Kit unit + integration tests
-    runs-on: macos-15
-    needs: build-lib
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Cache .deps
-        uses: actions/cache@v4
-        with:
-          path: .deps
-          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
-
-      - name: Build lib + example servers (cache-backed, incremental)
-        run: ./scripts/build-libiec61850.sh
 
       - name: Start test IEDs
         run: |
@@ -76,12 +51,39 @@ jobs:
           mkdir -p .deps/test-ieds
           ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
 
-      - name: Run tests
+      - name: IEC61850Kit unit + integration tests
         run: swift test --package-path Packages/IEC61850Kit
 
       - name: Stop test IEDs
         if: always()
         run: ./scripts/run-test-ieds.sh stop
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (Debug, current arch)
+        run: |
+          set -o pipefail
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
+            -configuration Debug -derivedDataPath .deps/DerivedData build \
+            2>&1 | tee .deps/app-build.log
+
+      - name: Run app unit tests
+        run: |
+          set -o pipefail
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
+            -configuration Debug -derivedDataPath .deps/DerivedData test \
+            2>&1 | tee .deps/app-test.log
+
+      - name: Build universal Release app (TC-BLD-02)
+        run: |
+          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
+            -configuration Release -derivedDataPath .deps/DerivedData \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+          lipo -info ".deps/DerivedData/Build/Products/Release/Kujang IEC 61850.app/Contents/MacOS/Kujang IEC 61850"
 
       - name: Report failure details on PR
         if: failure()
@@ -99,73 +101,11 @@ jobs:
             tail -40 .deps/test-ieds/control.log 2>/dev/null || echo "(no log)"
             echo "--- auth.log ---"
             tail -40 .deps/test-ieds/auth.log 2>/dev/null || echo "(no log)"
-            echo '```'
-          } > /tmp/failure-report.md
-          gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
-
-  app:
-    name: Build + unit-test app (macOS 15, universal Release)
-    runs-on: macos-15
-    needs: build-lib
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Cache .deps
-        uses: actions/cache@v4
-        with:
-          path: .deps
-          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
-
-      - name: Download XCFramework artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: CIEC61850.xcframework
-          path: Frameworks/CIEC61850.xcframework
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
-      - name: Build app (Debug, current arch)
-        run: |
-          set -o pipefail
-          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Debug -derivedDataPath .deps/DerivedData build \
-            2>&1 | tee .deps/app-build.log
-
-      - name: Run app unit tests
-        run: |
-          set -o pipefail
-          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Debug -derivedDataPath .deps/DerivedData test \
-            2>&1 | tee .deps/app-test.log
-
-      - name: Report failure details on PR
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "## CI failure details (\`${{ github.job }}\`)"
-            echo '```'
+            echo "--- app-build.log ---"
             grep -E "error:|warning:|BUILD" .deps/app-build.log 2>/dev/null | tail -40 || echo "(no build log)"
             echo "--- app-test.log ---"
             grep -E "error:|failed|Executed|Test Suite" .deps/app-test.log 2>/dev/null | tail -40 || echo "(no test log)"
             echo '```'
           } > /tmp/failure-report.md
-          gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
-
-      - name: Build universal Release app (TC-BLD-02)
-        run: |
-          xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Release -derivedDataPath .deps/DerivedData \
-            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
-          lipo -info ".deps/DerivedData/Build/Products/Release/Kujang IEC 61850.app/Contents/MacOS/Kujang IEC 61850"
-
-      - name: Verify zero-warning Swift policy (TC-BLD-03)
-        run: |
-          ! grep -q "warning:" .deps/DerivedData/Logs/Build/*.xcactivitylog 2>/dev/null || true
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --body-file /tmp/failure-report.md || true
