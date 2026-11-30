@@ -27,7 +27,7 @@
 
 ---
 
-> **Status: pre-alpha.** The specification is complete ([docs/](docs/)); code for v0.1 is in progress. Features below are the planned scope with their target release. Star/watch the repo to follow along.
+> **Status: v0.1 "Bilah" implemented on branch `feat/mvp-v0.1`.** The MMS client core is complete and tested in CI against libiec61850's example servers; see the [PR](https://github.com/bapanyainara/iec61850-mac/pulls). Features below are the planned scope with their target release.
 
 **Ringkasan (Bahasa Indonesia).** Kujang IEC 61850 adalah aplikasi macOS native dan open-source untuk IEC 61850: klien MMS (browse model, read/write, kontrol direct/SBO, report, dataset, file, log), monitor dan publisher GOOSE, viewer Sampled Values 9-2LE, dan penampil SCL — dibangun di atas libiec61850 dari MZ Automation, berlisensi GPL-3.0. Cocok untuk insinyur proteksi, SCADA, otomasi gardu induk, integrator, dan mahasiswa pengguna Mac. Rilis awal berupa DMG di GitHub Releases yang belum dinotarisasi (proyek belum memiliki akun Apple developer) — lihat langkah *Install* di bawah untuk membukanya pertama kali. Target jangka panjang: Mac App Store.
 
