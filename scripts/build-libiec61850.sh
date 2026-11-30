@@ -137,7 +137,9 @@ log "created $XCF_OUT/CIEC61850.xcframework"
 
 # --- line-unbuffering shim for example server logs -----------------------
 UNBUFFER_DYLIB="$DEPS/unbuffer.dylib"
-cc -dynamiclib -O2 -o "$UNBUFFER_DYLIB" "$ROOT/scripts/test-ieds-unbuffer.c"
+# GitHub macos-15 runners execute user processes as arm64e (pointer-auth
+# ABI), so the shim must contain that slice too or dyld refuses to load it.
+cc -dynamiclib -O2 -arch arm64 -arch arm64e -o "$UNBUFFER_DYLIB" "$ROOT/scripts/test-ieds-unbuffer.c"
 log "built $UNBUFFER_DYLIB"
 
 # --- example servers -----------------------------------------------------
