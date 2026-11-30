@@ -11,7 +11,9 @@ import IEC61850Kit
 
 @MainActor
 final class ProfileStoreTests: XCTestCase {
-    private var tempDirectory: URL?
+    // Written from the nonisolated setUp() on newer XCTest SDKs (the
+    // runner's toolchain), read from MainActor test methods.
+    nonisolated(unsafe) private var tempDirectory: URL?
 
     override func setUpWithError() throws {
         tempDirectory = FileManager.default.temporaryDirectory
