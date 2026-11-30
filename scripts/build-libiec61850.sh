@@ -46,7 +46,15 @@ if [ ! -e "$SUBMODULE/.git" ] && [ ! -f "$SUBMODULE/CMakeLists.txt" ]; then
     fail "Vendor/libiec61850 submodule is not checked out. Run: git submodule update --init"
 fi
 
-(cd "$SUBMODULE" && git checkout --quiet "$LIB_TAG")
+# CI clones (e.g. actions/checkout submodules) fetch only the pinned commit
+# and no tags, so pin by SHA with a tag/commit fetch fallback.
+if ! (cd "$SUBMODULE" && git checkout --quiet "$LIB_SHA" 2>/dev/null); then
+    if ! (cd "$SUBMODULE" && git fetch --depth 1 origin "$LIB_SHA" 2>/dev/null \
+            && git checkout --quiet "$LIB_SHA"); then
+        (cd "$SUBMODULE" && git fetch --depth 1 origin tag "$LIB_TAG" 2>/dev/null \
+            && git checkout --quiet "$LIB_TAG") || true
+    fi
+fi
 ACTUAL_SHA="$(cd "$SUBMODULE" && git rev-parse HEAD)"
 if [ "$ACTUAL_SHA" != "$LIB_SHA" ]; then
     fail "expected libiec61850 $LIB_TAG at $LIB_SHA, but submodule is at $ACTUAL_SHA"
