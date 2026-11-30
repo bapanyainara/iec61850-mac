@@ -10,7 +10,7 @@ import Foundation
 
 public extension IEDClient {
     /// Reads the current attribute values of a report control block (FR-040).
-    func rcbValues(_ rcbReference: String) throws -> RCBSettings {
+    func rcbValues(_ rcbReference: String) async throws -> RCBSettings {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
 
@@ -68,7 +68,7 @@ public extension IEDClient {
     /// Writes only the changed attributes (FR-041: parameter mask; TC-RPT-02).
     /// `singleRequest` is true for most servers; some servers need one request
     /// per attribute.
-    func apply(_ settings: RCBSettings, mask: RCBMask, singleRequest: Bool = true) throws {
+    func apply(_ settings: RCBSettings, mask: RCBMask, singleRequest: Bool = true) async throws {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
 
@@ -152,7 +152,7 @@ public extension IEDClient {
     }
 
     /// Triggers a General Interrogation (FR-042).
-    func triggerGI(_ rcbReference: String) throws {
+    func triggerGI(_ rcbReference: String) async throws {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         rcbReference.withCString { ref in
@@ -165,11 +165,21 @@ public extension IEDClient {
 
     /// Installs a report handler and returns a live stream of reports
     /// (FR-042, FR-043). Reports are copied inside the C callback.
-    func subscribeReports(rcbReference: String, rptID: String? = nil) throws -> AsyncStream<ReportEvent> {
+    /// The server's actual RptID is read first (libiec61850 matches reports
+    /// by RptID), unless the caller supplies one.
+    func subscribeReports(rcbReference: String, rptID: String? = nil) async throws -> AsyncStream<ReportEvent> {
         let connection = try requireConnection()
 
         if let existing = reportSubscriptions[rcbReference] {
             return existing.events
+        }
+
+        let resolvedRptID: String?
+        if let rptID {
+            resolvedRptID = rptID
+        } else {
+            let values = try? await rcbValues(rcbReference)
+            resolvedRptID = values?.rptID
         }
 
         let (stream, continuation) = AsyncStream.makeStream(
@@ -180,8 +190,8 @@ public extension IEDClient {
         let subscription = ReportSubscription(rcbReference: rcbReference, events: stream, box: box)
 
         rcbReference.withCString { ref in
-            if let rptID {
-                rptID.withCString { id in
+            if let resolvedRptID {
+                resolvedRptID.withCString { id in
                     IedConnection_installReportHandler(
                         connection, ref, id, kujangReportCallback,
                         Unmanaged.passUnretained(box).toOpaque()

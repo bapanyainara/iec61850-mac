@@ -40,6 +40,7 @@ start_one() {
         return 0
     fi
     log "starting $name on 127.0.0.1:$port"
+    export DYLD_INSERT_LIBRARIES="$ROOT/.deps/unbuffer.dylib"
     "$EXAMPLES/$binary" "$port" >"$RUN_DIR/$name.log" 2>&1 &
     echo $! >"$RUN_DIR/$name.pid"
     # give it a moment to bind

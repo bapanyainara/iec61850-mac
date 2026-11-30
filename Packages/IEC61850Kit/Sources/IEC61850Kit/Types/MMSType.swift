@@ -15,6 +15,8 @@ public indirect enum MMSType: Sendable, Hashable, Codable {
     case mmsString(maxSize: Int)
     case utcTime
     case binaryTime(size: Int)
+    /// IEC 61850 quality (MMS bitstring of 13 bits).
+    case quality
     case structure([MMSType])
     case array(element: MMSType, count: Int)
     case dataAccessError
@@ -40,6 +42,7 @@ public indirect enum MMSType: Sendable, Hashable, Codable {
         case .mmsString(let max): "MMS-STRING(\(max))"
         case .utcTime: "TIMESTAMP"
         case .binaryTime(let size): "BINARY-TIME(\(size))"
+        case .quality: "QUALITY"
         case .structure(let elements): "STRUCT[\(elements.count)]"
         case .array(let element, let count): "ARRAY[\(count)] of \(element.label)"
         case .dataAccessError: "DATA-ACCESS-ERROR"

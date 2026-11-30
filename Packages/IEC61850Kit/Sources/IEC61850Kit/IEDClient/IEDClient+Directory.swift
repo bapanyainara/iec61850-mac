@@ -7,7 +7,7 @@ import CIEC61850
 
 public extension IEDClient {
     /// Lists the server's logical devices (FR-010, TC-BRW-01).
-    func logicalDevices() throws -> [String] {
+    func logicalDevices() async throws -> [String] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = IedConnection_getLogicalDeviceList(connection, &error)
@@ -18,7 +18,7 @@ public extension IEDClient {
     }
 
     /// Lists the logical nodes of a logical device.
-    func logicalNodes(of logicalDevice: String) throws -> [String] {
+    func logicalNodes(of logicalDevice: String) async throws -> [String] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = logicalDevice.withCString { ref in
@@ -31,7 +31,7 @@ public extension IEDClient {
     }
 
     /// Lists the data objects of a logical node (ACSI_CLASS_DATA_OBJECT).
-    func dataObjects(of lnReference: String) throws -> [String] {
+    func dataObjects(of lnReference: String) async throws -> [String] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = lnReference.withCString { ref in
@@ -44,21 +44,21 @@ public extension IEDClient {
     }
 
     /// Lists datasets of a logical node (FR-014).
-    func dataSets(of lnReference: String) throws -> [String] {
-        try lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_DATA_SET)
+    func dataSets(of lnReference: String) async throws -> [String] {
+        try await lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_DATA_SET)
     }
 
     /// Lists unbuffered RCBs of a logical node (FR-040).
-    func urcbs(of lnReference: String) throws -> [String] {
-        try lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_URCB)
+    func urcbs(of lnReference: String) async throws -> [String] {
+        try await lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_URCB)
     }
 
     /// Lists buffered RCBs of a logical node (FR-040).
-    func brcbs(of lnReference: String) throws -> [String] {
-        try lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_BRCB)
+    func brcbs(of lnReference: String) async throws -> [String] {
+        try await lnDirectory(lnReference, acsiClass: CIEC61850.ACSI_CLASS_BRCB)
     }
 
-    private func lnDirectory(_ lnReference: String, acsiClass: ACSIClass) throws -> [String] {
+    private func lnDirectory(_ lnReference: String, acsiClass: ACSIClass) async throws -> [String] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = lnReference.withCString { ref in
@@ -72,7 +72,7 @@ public extension IEDClient {
 
     /// Lists the data attributes (and sub-DOs) of a data object with FC info
     /// (FR-011, FR-012). The returned names are plain attribute names.
-    func dataAttributes(of doReference: String) throws -> [String] {
+    func dataAttributes(of doReference: String) async throws -> [String] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = doReference.withCString { ref in
@@ -92,7 +92,7 @@ public extension IEDClient {
 
     /// Lists the data attributes of a data object together with their
     /// functional constraints (FR-012).
-    func dataAttributesWithFC(of doReference: String) throws -> [(name: String, fc: FunctionalConstraint?)] {
+    func dataAttributesWithFC(of doReference: String) async throws -> [(name: String, fc: FunctionalConstraint?)] {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         let list = doReference.withCString { ref in

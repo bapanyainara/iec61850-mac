@@ -127,6 +127,11 @@ xcodebuild -create-xcframework \
     -output "$XCF_OUT/CIEC61850.xcframework"
 log "created $XCF_OUT/CIEC61850.xcframework"
 
+# --- line-unbuffering shim for example server logs -----------------------
+UNBUFFER_DYLIB="$DEPS/unbuffer.dylib"
+cc -dynamiclib -O2 -o "$UNBUFFER_DYLIB" "$ROOT/scripts/test-ieds-unbuffer.c"
+log "built $UNBUFFER_DYLIB"
+
 # --- example servers -----------------------------------------------------
 rm -rf "$EXAMPLES_OUT"
 mkdir -p "$EXAMPLES_OUT"

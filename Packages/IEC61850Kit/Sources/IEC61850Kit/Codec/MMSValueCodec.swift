@@ -26,6 +26,14 @@ public enum MMSValueCodec {
             return .float(MmsValue_toDouble(value))
         case CIEC61850.MMS_BIT_STRING:
             let size = Int(MmsValue_getBitStringSize(value))
+            if size == 13 {
+                // IEC 61850-8-1 maps Quality to an MMS bitstring of 13 bits.
+                var raw: UInt16 = 0
+                for index in 0..<size where MmsValue_getBitStringBit(value, Int32(index)) {
+                    raw |= UInt16(1) << UInt16(truncatingIfNeeded: 12 - index)
+                }
+                return .quality(QualityValue(raw: raw))
+            }
             var bits: [Bool] = []
             bits.reserveCapacity(size)
             for index in 0..<size {
@@ -109,7 +117,8 @@ public enum MMSValueCodec {
     private static func encode(
         _ value: IECValue,
         into mmsValue: OpaquePointer,
-        spec: UnsafeMutablePointer<MmsVariableSpecification>?
+        spec: UnsafeMutablePointer<MmsVariableSpecification>?,
+        type: MMSType? = nil
     ) throws {
         let specType = spec?.pointee.type ?? MmsValue_getType(mmsValue)
         switch specType {
@@ -119,7 +128,7 @@ public enum MMSValueCodec {
             }
             MmsValue_setBoolean(mmsValue, bool)
         case CIEC61850.MMS_INTEGER:
-            let width = Int(spec?.pointee.typeSpec.integer ?? 64)
+            let width: Int = if let spec { Int(spec.pointee.typeSpec.integer) } else { type.map(Self.intWidth) ?? 64 }
             guard case .int(let int) = value else {
                 throw typeMismatch(expected: "INT\(width)", got: value)
             }
@@ -136,7 +145,7 @@ public enum MMSValueCodec {
             default: MmsValue_setInt64(mmsValue, int)
             }
         case CIEC61850.MMS_UNSIGNED:
-            let width = Int(spec?.pointee.typeSpec.unsignedInteger ?? 32)
+            let width: Int = if let spec { Int(spec.pointee.typeSpec.unsignedInteger) } else { type.map(Self.uintWidth) ?? 32 }
             guard case .uint(let uint) = value else {
                 throw typeMismatch(expected: "INT\(width)U", got: value)
             }
@@ -159,7 +168,7 @@ public enum MMSValueCodec {
             if double.isNaN || double.isInfinite {
                 throw IECError.invalidValue("NaN and infinity cannot be written to an IED")
             }
-            let formatWidth = Int(spec?.pointee.typeSpec.floatingpoint.formatWidth ?? 8)
+            let formatWidth = Int(spec?.pointee.typeSpec.floatingpoint.formatWidth ?? (type == .float64 ? 11 : 8))
             if formatWidth == 11 {
                 MmsValue_setDouble(mmsValue, double)
             } else {
@@ -170,7 +179,9 @@ public enum MMSValueCodec {
                 MmsValue_setFloat(mmsValue, asFloat)
             }
         case CIEC61850.MMS_BIT_STRING:
-            let size = spec.map { Int($0.pointee.typeSpec.bitString) } ?? Int(MmsValue_getBitStringSize(mmsValue))
+            let size = spec.map { Int($0.pointee.typeSpec.bitString) }
+                ?? type.map(Self.bitStringSize)
+                ?? Int(MmsValue_getBitStringSize(mmsValue))
             guard case .bitString(let bits) = value else {
                 throw typeMismatch(expected: "BIT-STRING(\(size))", got: value)
             }
@@ -182,7 +193,9 @@ public enum MMSValueCodec {
                 MmsValue_setBitStringBit(mmsValue, Int32(index), true)
             }
         case CIEC61850.MMS_OCTET_STRING:
-            let maxSize = spec.map { Int($0.pointee.typeSpec.octetString) } ?? Int(MmsValue_getOctetStringMaxSize(mmsValue))
+            let maxSize = spec.map { abs(Int($0.pointee.typeSpec.octetString)) }
+                ?? type.map(Self.octetStringSize)
+                ?? Int(MmsValue_getOctetStringMaxSize(mmsValue))
             let data: Data
             switch value {
             case .octetString(let bytes):
@@ -199,7 +212,10 @@ public enum MMSValueCodec {
                 MmsValue_setOctetString(mmsValue, buffer.bindMemory(to: UInt8.self).baseAddress, Int32(data.count))
             }
         case CIEC61850.MMS_VISIBLE_STRING, CIEC61850.MMS_STRING:
-            let maxSize = spec.map { Int($0.pointee.typeSpec.visibleString) } ?? spec.map { Int($0.pointee.typeSpec.mmsString) } ?? 255
+            let maxSize = spec.map { abs(Int($0.pointee.typeSpec.visibleString)) }
+                ?? spec.map { abs(Int($0.pointee.typeSpec.mmsString)) }
+                ?? type.map(Self.stringSize)
+                ?? 255
             let string: String
             switch value {
             case .visibleString(let text), .mmsString(let text):
@@ -270,13 +286,15 @@ public enum MMSValueCodec {
         case CIEC61850.MMS_FLOAT:
             return spec.pointee.typeSpec.floatingpoint.formatWidth == 11 ? .float64 : .float32
         case CIEC61850.MMS_BIT_STRING:
-            return .bitString(size: Int(spec.pointee.typeSpec.bitString))
+            let bitSize = Int(spec.pointee.typeSpec.bitString)
+            // Quality is encoded as an MMS bitstring of 13 bits.
+            return bitSize == 13 ? .quality : .bitString(size: abs(bitSize))
         case CIEC61850.MMS_OCTET_STRING:
-            return .octetString(maxSize: Int(spec.pointee.typeSpec.octetString))
+            return .octetString(maxSize: abs(Int(spec.pointee.typeSpec.octetString)))
         case CIEC61850.MMS_VISIBLE_STRING:
-            return .visibleString(maxSize: Int(spec.pointee.typeSpec.visibleString))
+            return .visibleString(maxSize: abs(Int(spec.pointee.typeSpec.visibleString)))
         case CIEC61850.MMS_STRING:
-            return .mmsString(maxSize: Int(spec.pointee.typeSpec.mmsString))
+            return .mmsString(maxSize: abs(Int(spec.pointee.typeSpec.mmsString)))
         case CIEC61850.MMS_UTC_TIME:
             return .utcTime
         case CIEC61850.MMS_BINARY_TIME:
@@ -327,17 +345,57 @@ public enum MMSValueCodec {
         case .float32: mmsValue = MmsValue_newFloat(0)
         case .float64: mmsValue = MmsValue_newDouble(0)
         case .visibleString(let maxSize): mmsValue = MmsValue_newVisibleStringWithSize(Int32(maxSize))
+        case .mmsString(let maxSize): mmsValue = MmsValue_newVisibleStringWithSize(Int32(maxSize))
+        case .bitString(let size): mmsValue = MmsValue_newBitString(Int32(size))
+        case .octetString(let maxSize): mmsValue = MmsValue_newOctetString(Int32(maxSize), Int32(maxSize))
         default: mmsValue = nil
         }
         guard let mmsValue else {
-            throw IECError.invalidValue("unsupported ctlVal type \(type.label)")
+            throw IECError.invalidValue("unsupported value type \(type.label)")
         }
         do {
-            try encode(value, into: mmsValue, spec: nil)
+            try encode(value, into: mmsValue, spec: nil, type: type)
             return mmsValue
         } catch {
             MmsValue_delete(mmsValue)
             throw error
+        }
+    }
+
+    // MARK: - MMSType width accessors (used when no C spec is available)
+
+    private static func intWidth(_ type: MMSType) -> Int {
+        switch type {
+        case .int8: 8
+        case .int16: 16
+        case .int32: 32
+        default: 64
+        }
+    }
+
+    private static func uintWidth(_ type: MMSType) -> Int {
+        switch type {
+        case .uint8: 8
+        case .uint16: 16
+        case .uint64: 64
+        default: 32
+        }
+    }
+
+    private static func bitStringSize(_ type: MMSType) -> Int {
+        if case .bitString(let size) = type { return size }
+        return 0
+    }
+
+    private static func octetStringSize(_ type: MMSType) -> Int {
+        if case .octetString(let maxSize) = type { return maxSize }
+        return 0
+    }
+
+    private static func stringSize(_ type: MMSType) -> Int {
+        switch type {
+        case .visibleString(let maxSize), .mmsString(let maxSize): maxSize
+        default: 255
         }
     }
 
@@ -348,8 +406,9 @@ public enum MMSValueCodec {
     }
 
     private static func decodeString(_ value: OpaquePointer) -> String {
+        // NOTE: MmsValue_toString returns the value's internal buffer — it
+        // must be copied, never freed.
         guard let cString = MmsValue_toString(value) else { return "" }
-        defer { free(UnsafeMutableRawPointer(mutating: cString)) }
         return String(cString: cString)
     }
 

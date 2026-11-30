@@ -173,14 +173,22 @@ public extension IEDClient {
             throw IECError.objectDoesNotExist
         }
         // Copy the ctlVal type now (the C spec is only valid until the next
-        // client call on this connection).
+        // client call on this connection). The FC=CO spec describes the
+        // Oper/SBO structure; the ctlVal child holds the actual value type.
         var specError = CIEC61850.IED_ERROR_OK
         let spec = objectReference.withCString { ref in
             IedConnection_getVariableSpecification(connection, &specError, ref, CIEC61850.IEC61850_FC_CO)
         }
-        let ctlValType = specError == CIEC61850.IED_ERROR_OK
-            ? MMSValueCodec.decodeSpec(spec)
-            : MMSValueCodec.decodeSpec(nil)
+        var ctlValType: MMSType = .noResponse
+        if specError == CIEC61850.IED_ERROR_OK {
+            // The FC=CO spec is the Oper/SBO structure; descend to
+            // Oper$ctlVal (path separator '$').
+            if let ctlValSpec = "Oper$ctlVal".withCString({
+                MmsVariableSpecification_getNamedVariableRecursive(spec, $0)
+            }) {
+                ctlValType = MMSValueCodec.decodeSpec(ctlValSpec)
+            }
+        }
         let session = ControlObject(
             objectReference: objectReference,
             handle: ControlHandle(control),

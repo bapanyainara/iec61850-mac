@@ -15,7 +15,7 @@ public struct DataSetValues: Sendable, Hashable {
 
 public extension IEDClient {
     /// Lists the FCDA member references of a dataset (FR-050, TC-DS-01).
-    func dataSetDirectory(_ dataSetReference: String) throws -> (members: [String], deletable: Bool) {
+    func dataSetDirectory(_ dataSetReference: String) async throws -> (members: [String], deletable: Bool) {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
         var isDeletable = false
@@ -29,7 +29,7 @@ public extension IEDClient {
     }
 
     /// Reads all dataset values in one request (FR-051, TC-DS-02).
-    func dataSetValues(_ dataSetReference: String) throws -> DataSetValues {
+    func dataSetValues(_ dataSetReference: String) async throws -> DataSetValues {
         let connection = try requireConnection()
         var error = CIEC61850.IED_ERROR_OK
 
