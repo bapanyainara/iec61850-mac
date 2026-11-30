@@ -42,7 +42,7 @@ else
 fi
 
 # --- submodule check -----------------------------------------------------
-if [ ! -d "$SUBMODULE/.git" ]; then
+if [ ! -e "$SUBMODULE/.git" ] && [ ! -f "$SUBMODULE/CMakeLists.txt" ]; then
     fail "Vendor/libiec61850 submodule is not checked out. Run: git submodule update --init"
 fi
 
@@ -56,10 +56,21 @@ log "libiec61850 $LIB_TAG ($ACTUAL_SHA)"
 # --- configure + build ---------------------------------------------------
 mkdir -p "$DEPS"
 
+# libiec61850's hal/CMakeLists.txt links -lrt unconditionally on UNIX, but
+# macOS has clock_gettime in libSystem and no librt. An empty stub archive
+# satisfies the linker without patching upstream sources (SRS §7).
+RT_STUB="$DEPS/rt-stub"
+if [ ! -f "$RT_STUB/librt.a" ]; then
+    mkdir -p "$RT_STUB"
+    printf '' | cc -x c -c -o "$RT_STUB/empty.o" -
+    ar rcs "$RT_STUB/librt.a" "$RT_STUB/empty.o"
+fi
+
 cmake -S "$SUBMODULE" -B "$BUILD" -G "$CMAKE_GENERATOR" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_OSX_ARCHITECTURES="$ARCHS" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET" \
+    -DCMAKE_EXE_LINKER_FLAGS="-L$RT_STUB" \
     -DBUILD_EXAMPLES=ON \
     -DBUILD_TESTS=OFF \
     -DBUILD_PYTHON_BINDINGS=OFF \
@@ -69,10 +80,21 @@ cmake --build "$BUILD" --config Release --parallel "$JOBS"
 cmake --install "$BUILD" --config Release
 
 # --- merge static archives ----------------------------------------------
-# Layout varies across versions: tolerate either libiec61850.a + libhal.a
-# or a single archive. Everything else in the lib dir is merged as well.
+# Canonical archives: libiec61850.a (stack) + libhal.a (platform HAL).
+# libhal-shared.a contains the same objects and must NOT be merged (duplicate
+# symbols). Tolerate other layouts with a glob fallback.
 mkdir -p "$(dirname "$MERGED_LIB")"
-ARCHIVES=( "$INSTALL"/lib/*.a )
+ARCHIVES=()
+for a in libiec61850.a libhal.a; do
+    if [ -f "$INSTALL/lib/$a" ]; then
+        ARCHIVES+=("$INSTALL/lib/$a")
+    fi
+done
+if [ "${#ARCHIVES[@]}" -eq 0 ]; then
+    for a in "$INSTALL"/lib/*.a; do
+        [ -f "$a" ] && ARCHIVES+=("$a")
+    done
+fi
 if [ "${#ARCHIVES[@]}" -eq 0 ]; then
     fail "no static archives found in $INSTALL/lib"
 fi
@@ -80,8 +102,7 @@ rm -f "$MERGED_LIB"
 if [ "${#ARCHIVES[@]}" -eq 1 ]; then
     cp "${ARCHIVES[0]}" "$MERGED_LIB"
 else
-    # shellcheck disable=SC2068
-    libtool -static -o "$MERGED_LIB" ${ARCHIVES[@]}
+    libtool -static -o "$MERGED_LIB" "${ARCHIVES[@]}"
 fi
 log "merged archives -> $MERGED_LIB"
 
