@@ -1,0 +1,795 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03EAE882F9953D40D0A89DA5 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17B5B5CADE983507CD823C6 /* RootView.swift */; };
+		04F0CB6CB75AD135AE4B87E3 /* ControlTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3AE654E4E76145F7668A689 /* ControlTypes.swift */; };
+		050BD3CC4A33098B74C5F607 /* IECTimestamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0A1EFFE3CB3DB787CDB364 /* IECTimestamp.swift */; };
+		066ACA61E7C2E8CB2F790BBC /* MMSValueCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1BB3259389DAF8736039EF /* MMSValueCodec.swift */; };
+		0A28367961014D15CBC64523 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F508C322C42BA77F96D447 /* AppEnvironment.swift */; };
+		0E3479F2D6D0F18F38BED233 /* IEC61850Kit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */; };
+		0EC8D7A3AA2F4FC7A9A11594 /* IEDClient+Reports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731A76D7AED66F223A84854E /* IEDClient+Reports.swift */; };
+		10194F1E946A346B70FE4A8A /* ConnectionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3741DB0E418EFF6A61CBFA49 /* ConnectionExecutor.swift */; };
+		171F7CCF50F5E4D81FD1DC6C /* CSVWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7056588E19699D2075CC30A4 /* CSVWriterTests.swift */; };
+		20A2E79CAC0AC9851BECDAAA /* LinkedListUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = F562578CB7A3DE84613A2F85 /* LinkedListUtil.swift */; };
+		28B29CCDD331EB869B8E38B8 /* SessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A70F0377E4AF841D8A53BE /* SessionViewModel.swift */; };
+		2E81A4C907BF2775F722825E /* IECError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27538F315D9362E31EEA1A7 /* IECError.swift */; };
+		2FF557E0FD19DB51108D6F22 /* CSVWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 262C40DD41443DC1B59AC2B5 /* CSVWriter.swift */; };
+		3FCC1B797CB77923893CB185 /* QualityValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091F7979A6CC06CF668BA7F0 /* QualityValue.swift */; };
+		59F5CF35B9A99144C8265B3E /* ControlObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35924450E949C4AD9C30292 /* ControlObject.swift */; };
+		6777ADE24AFD79DA1853AAF0 /* CIEC61850.h in Headers */ = {isa = PBXBuildFile; fileRef = 68A5A6254E6A9E9A8BC9565D /* CIEC61850.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		6A53108FF4535E5DE76F9ABB /* ReportTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E841B0CF39F67F28917DFA3 /* ReportTypes.swift */; };
+		6B9FDB1F529D7BD91ABE5C83 /* KujangIEC61850App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36ECCDD1A39D9481D64DB851 /* KujangIEC61850App.swift */; };
+		6D0B44A3A4B651B14F729896 /* CIEC61850.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59292C80357B6DD9501795D6 /* CIEC61850.xcframework */; };
+		8798194D91533D4D12A0868A /* IECValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BE56CF8EC0548871EC4452 /* IECValue.swift */; };
+		912598E35879434E9A47AA2F /* IEDClient+Directory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B5D178AA47B7A7825C5B54 /* IEDClient+Directory.swift */; };
+		9216D76C4845582842CCF133 /* IEDClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B678C8D61E7783262BD3F933 /* IEDClient.swift */; };
+		95C61A28B5F84943DAFE70C1 /* PastelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A027A306DF2D23F4F18645 /* PastelTheme.swift */; };
+		A0584B82FEC8987C1051DF19 /* FunctionalConstraint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138D05514A60E4E12D6820E9 /* FunctionalConstraint.swift */; };
+		C324C05B2B6A8CFF62BA047C /* IEC61850Kit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */; };
+		C4B907BF0059CBF7A468CEE0 /* IEDClient+Datasets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC6960838DDBF9D18842A45 /* IEDClient+Datasets.swift */; };
+		C66EE19E04775FF205CCB2F9 /* IEC61850Kit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AEF8583E74D45CA632A132 /* IEC61850Kit.swift */; };
+		CFC805BD016DD8508AC16649 /* CallbackBoxes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE5476695EB8C0A1C7CBE2D /* CallbackBoxes.swift */; };
+		E7F8DE378095115BECFACD2D /* SessionWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D1CDF8964CE5D0B0E297DA /* SessionWindowView.swift */; };
+		EBFDB497CA72990325E8D6F5 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912CC6BD07ED82E8CBF39CAA /* ProfileStore.swift */; };
+		F142C9EFA71F0121D1955A6B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 678F38F50F82C55BA23D8B4A /* Assets.xcassets */; };
+		F24AC55E1930A9856C6FE093 /* ModelNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E328CE8BDA407FB6CCFA331 /* ModelNode.swift */; };
+		F25D2E6758EEE79716B689CC /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 053DFAE563A88F1C0FB56887 /* WelcomeView.swift */; };
+		F483D16BC71371CCACBC5863 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A508E95E96774B93327A0BFA /* Components.swift */; };
+		F4DBF4FACE94F72A3AD922D9 /* MMSType.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5DB60A466325AFC3164D4A4 /* MMSType.swift */; };
+		F55714478DD6B95E7CC29C51 /* CIEC61850Trampolines.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3447153F7206ECA8C25AC6 /* CIEC61850Trampolines.swift */; };
+		F660B65D6FCD9228B19CC1DB /* ConnectionProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CC7E693C6C0F7A2C7F3FF0 /* ConnectionProfile.swift */; };
+		F6C41DAEC3EE9EDF0D8812D5 /* CIEC61850Shim.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED3A1C4BB567F48FFE34994 /* CIEC61850Shim.swift */; };
+		F9A3A71A4EBEDAE6890643D1 /* CIEC61850Shim.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97D25404D4D46E0D2990EA08 /* CIEC61850Shim.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0436CA06CAC6C5BBFA936D9F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6113336BCAFEE9371A0CCD63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 648881AAF92ACC0159DD9F40;
+			remoteInfo = IEC61850Kit;
+		};
+		34AB2E145E974EBDA4BED47D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6113336BCAFEE9371A0CCD63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 648881AAF92ACC0159DD9F40;
+			remoteInfo = IEC61850Kit;
+		};
+		35ABF51AD41A41C96C0707C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6113336BCAFEE9371A0CCD63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 22512EBB315D6A626089E04F;
+			remoteInfo = CIEC61850Shim;
+		};
+		C33A518986A44B905EACDC24 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6113336BCAFEE9371A0CCD63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A9C0224DAF22CDE9B2B605FD;
+			remoteInfo = KujangIEC61850;
+		};
+		D1363257FBA9681A29408D3F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6113336BCAFEE9371A0CCD63 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 22512EBB315D6A626089E04F;
+			remoteInfo = CIEC61850Shim;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		053DFAE563A88F1C0FB56887 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		091F7979A6CC06CF668BA7F0 /* QualityValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualityValue.swift; sourceTree = "<group>"; };
+		138D05514A60E4E12D6820E9 /* FunctionalConstraint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FunctionalConstraint.swift; sourceTree = "<group>"; };
+		1B1BB3259389DAF8736039EF /* MMSValueCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MMSValueCodec.swift; sourceTree = "<group>"; };
+		262C40DD41443DC1B59AC2B5 /* CSVWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVWriter.swift; sourceTree = "<group>"; };
+		2AA91294CAED125CCBBF59BF /* KujangIEC61850.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KujangIEC61850.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2E328CE8BDA407FB6CCFA331 /* ModelNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelNode.swift; sourceTree = "<group>"; };
+		32B5D178AA47B7A7825C5B54 /* IEDClient+Directory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IEDClient+Directory.swift"; sourceTree = "<group>"; };
+		36ECCDD1A39D9481D64DB851 /* KujangIEC61850App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KujangIEC61850App.swift; sourceTree = "<group>"; };
+		3741DB0E418EFF6A61CBFA49 /* ConnectionExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionExecutor.swift; sourceTree = "<group>"; };
+		39AEF8583E74D45CA632A132 /* IEC61850Kit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IEC61850Kit.swift; sourceTree = "<group>"; };
+		3ED3A1C4BB567F48FFE34994 /* CIEC61850Shim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIEC61850Shim.swift; sourceTree = "<group>"; };
+		48BE56CF8EC0548871EC4452 /* IECValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IECValue.swift; sourceTree = "<group>"; };
+		59292C80357B6DD9501795D6 /* CIEC61850.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = CIEC61850.xcframework; path = Frameworks/CIEC61850.xcframework; sourceTree = "<group>"; };
+		678F38F50F82C55BA23D8B4A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		68A5A6254E6A9E9A8BC9565D /* CIEC61850.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CIEC61850.h; sourceTree = "<group>"; };
+		7056588E19699D2075CC30A4 /* CSVWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVWriterTests.swift; sourceTree = "<group>"; };
+		731A76D7AED66F223A84854E /* IEDClient+Reports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IEDClient+Reports.swift"; sourceTree = "<group>"; };
+		7CC6960838DDBF9D18842A45 /* IEDClient+Datasets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IEDClient+Datasets.swift"; sourceTree = "<group>"; };
+		80F508C322C42BA77F96D447 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		8AE5476695EB8C0A1C7CBE2D /* CallbackBoxes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallbackBoxes.swift; sourceTree = "<group>"; };
+		912CC6BD07ED82E8CBF39CAA /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = IEC61850Kit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		97D25404D4D46E0D2990EA08 /* CIEC61850Shim.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CIEC61850Shim.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		9E841B0CF39F67F28917DFA3 /* ReportTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTypes.swift; sourceTree = "<group>"; };
+		A508E95E96774B93327A0BFA /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		A7CC7E693C6C0F7A2C7F3FF0 /* ConnectionProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionProfile.swift; sourceTree = "<group>"; };
+		B1A027A306DF2D23F4F18645 /* PastelTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastelTheme.swift; sourceTree = "<group>"; };
+		B678C8D61E7783262BD3F933 /* IEDClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IEDClient.swift; sourceTree = "<group>"; };
+		B7A70F0377E4AF841D8A53BE /* SessionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionViewModel.swift; sourceTree = "<group>"; };
+		BA0A1EFFE3CB3DB787CDB364 /* IECTimestamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IECTimestamp.swift; sourceTree = "<group>"; };
+		C27538F315D9362E31EEA1A7 /* IECError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IECError.swift; sourceTree = "<group>"; };
+		C3AE654E4E76145F7668A689 /* ControlTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlTypes.swift; sourceTree = "<group>"; };
+		C9FBDDAA80B235AA396898FE /* KujangIEC61850Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KujangIEC61850Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D17B5B5CADE983507CD823C6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		D35924450E949C4AD9C30292 /* ControlObject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlObject.swift; sourceTree = "<group>"; };
+		F562578CB7A3DE84613A2F85 /* LinkedListUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedListUtil.swift; sourceTree = "<group>"; };
+		F5DB60A466325AFC3164D4A4 /* MMSType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MMSType.swift; sourceTree = "<group>"; };
+		F7D1CDF8964CE5D0B0E297DA /* SessionWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionWindowView.swift; sourceTree = "<group>"; };
+		FA3C17982B39A53F7783A11C /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
+		FF3447153F7206ECA8C25AC6 /* CIEC61850Trampolines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIEC61850Trampolines.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2CFB6E240BE8B70136C3F495 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0E3479F2D6D0F18F38BED233 /* IEC61850Kit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCBF900C6E8CDCE53D44D761 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C324C05B2B6A8CFF62BA047C /* IEC61850Kit.framework in Frameworks */,
+				F9A3A71A4EBEDAE6890643D1 /* CIEC61850Shim.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F6EF8FB33B7941D9A101867D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6D0B44A3A4B651B14F729896 /* CIEC61850.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0000C0860102BCDCA9A1918B /* IEC61850Kit */ = {
+			isa = PBXGroup;
+			children = (
+				F18EB385E206DB1A9AA1146D /* Codec */,
+				3C49FC5044164D748F95C43F /* IEDClient */,
+				2788F8823F9D4480C5D6BEC7 /* Types */,
+				39AEF8583E74D45CA632A132 /* IEC61850Kit.swift */,
+			);
+			path = IEC61850Kit;
+			sourceTree = "<group>";
+		};
+		04BC6DD15D9746CE7C70E922 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				B7A70F0377E4AF841D8A53BE /* SessionViewModel.swift */,
+				F7D1CDF8964CE5D0B0E297DA /* SessionWindowView.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+		163689D6D5778F63B132132C /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				883864D7027EE5FA2CDF6335 /* CIEC61850Shim */,
+				0000C0860102BCDCA9A1918B /* IEC61850Kit */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		21E4CB71383D168B80D78424 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B1A027A306DF2D23F4F18645 /* PastelTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		2788F8823F9D4480C5D6BEC7 /* Types */ = {
+			isa = PBXGroup;
+			children = (
+				A7CC7E693C6C0F7A2C7F3FF0 /* ConnectionProfile.swift */,
+				C3AE654E4E76145F7668A689 /* ControlTypes.swift */,
+				138D05514A60E4E12D6820E9 /* FunctionalConstraint.swift */,
+				C27538F315D9362E31EEA1A7 /* IECError.swift */,
+				BA0A1EFFE3CB3DB787CDB364 /* IECTimestamp.swift */,
+				48BE56CF8EC0548871EC4452 /* IECValue.swift */,
+				F5DB60A466325AFC3164D4A4 /* MMSType.swift */,
+				2E328CE8BDA407FB6CCFA331 /* ModelNode.swift */,
+				091F7979A6CC06CF668BA7F0 /* QualityValue.swift */,
+				9E841B0CF39F67F28917DFA3 /* ReportTypes.swift */,
+			);
+			path = Types;
+			sourceTree = "<group>";
+		};
+		3C49FC5044164D748F95C43F /* IEDClient */ = {
+			isa = PBXGroup;
+			children = (
+				8AE5476695EB8C0A1C7CBE2D /* CallbackBoxes.swift */,
+				3741DB0E418EFF6A61CBFA49 /* ConnectionExecutor.swift */,
+				D35924450E949C4AD9C30292 /* ControlObject.swift */,
+				B678C8D61E7783262BD3F933 /* IEDClient.swift */,
+				7CC6960838DDBF9D18842A45 /* IEDClient+Datasets.swift */,
+				32B5D178AA47B7A7825C5B54 /* IEDClient+Directory.swift */,
+				731A76D7AED66F223A84854E /* IEDClient+Reports.swift */,
+				F562578CB7A3DE84613A2F85 /* LinkedListUtil.swift */,
+			);
+			path = IEDClient;
+			sourceTree = "<group>";
+		};
+		4064438617FB11D4BBB36798 = {
+			isa = PBXGroup;
+			children = (
+				A4735FB2B0D7B72B4A0A201B /* App */,
+				F960BD13E5A01292CC41D7C9 /* AppTests */,
+				D0BDEB59B6FEF26F21B63F1A /* Packages */,
+				E0E334496B951B8B53F0DAF0 /* Frameworks */,
+				FE02BD8004C17727B5640633 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4863591352734033C3E50C1C /* IEC61850Kit */ = {
+			isa = PBXGroup;
+			children = (
+				163689D6D5778F63B132132C /* Sources */,
+			);
+			path = IEC61850Kit;
+			sourceTree = "<group>";
+		};
+		8059D3E3C6277A9F1EE8AA17 /* include */ = {
+			isa = PBXGroup;
+			children = (
+				68A5A6254E6A9E9A8BC9565D /* CIEC61850.h */,
+				FA3C17982B39A53F7783A11C /* module.modulemap */,
+			);
+			path = include;
+			sourceTree = "<group>";
+		};
+		883864D7027EE5FA2CDF6335 /* CIEC61850Shim */ = {
+			isa = PBXGroup;
+			children = (
+				8059D3E3C6277A9F1EE8AA17 /* include */,
+				3ED3A1C4BB567F48FFE34994 /* CIEC61850Shim.swift */,
+				FF3447153F7206ECA8C25AC6 /* CIEC61850Trampolines.swift */,
+			);
+			path = CIEC61850Shim;
+			sourceTree = "<group>";
+		};
+		A4735FB2B0D7B72B4A0A201B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B6ADEBD9617DD83FF39A9852 /* Features */,
+				C5E1554F7C26EBFCFBF377F8 /* Resources */,
+				CCC13F51BA2AFD28403ABF00 /* Support */,
+				21E4CB71383D168B80D78424 /* Theme */,
+				36ECCDD1A39D9481D64DB851 /* KujangIEC61850App.swift */,
+				D17B5B5CADE983507CD823C6 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AAC5D1692B524DEAC12D1E7D /* Welcome */ = {
+			isa = PBXGroup;
+			children = (
+				053DFAE563A88F1C0FB56887 /* WelcomeView.swift */,
+			);
+			path = Welcome;
+			sourceTree = "<group>";
+		};
+		B6ADEBD9617DD83FF39A9852 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				BEAD05F1EFC682D0D85F0A6D /* Connections */,
+				04BC6DD15D9746CE7C70E922 /* Session */,
+				AAC5D1692B524DEAC12D1E7D /* Welcome */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		BEAD05F1EFC682D0D85F0A6D /* Connections */ = {
+			isa = PBXGroup;
+			children = (
+				912CC6BD07ED82E8CBF39CAA /* ProfileStore.swift */,
+			);
+			path = Connections;
+			sourceTree = "<group>";
+		};
+		C5E1554F7C26EBFCFBF377F8 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				678F38F50F82C55BA23D8B4A /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CCC13F51BA2AFD28403ABF00 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				80F508C322C42BA77F96D447 /* AppEnvironment.swift */,
+				A508E95E96774B93327A0BFA /* Components.swift */,
+				262C40DD41443DC1B59AC2B5 /* CSVWriter.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		D0BDEB59B6FEF26F21B63F1A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				4863591352734033C3E50C1C /* IEC61850Kit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		E0E334496B951B8B53F0DAF0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				59292C80357B6DD9501795D6 /* CIEC61850.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F18EB385E206DB1A9AA1146D /* Codec */ = {
+			isa = PBXGroup;
+			children = (
+				1B1BB3259389DAF8736039EF /* MMSValueCodec.swift */,
+			);
+			path = Codec;
+			sourceTree = "<group>";
+		};
+		F960BD13E5A01292CC41D7C9 /* AppTests */ = {
+			isa = PBXGroup;
+			children = (
+				7056588E19699D2075CC30A4 /* CSVWriterTests.swift */,
+			);
+			path = AppTests;
+			sourceTree = "<group>";
+		};
+		FE02BD8004C17727B5640633 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				97D25404D4D46E0D2990EA08 /* CIEC61850Shim.framework */,
+				949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */,
+				2AA91294CAED125CCBBF59BF /* KujangIEC61850.app */,
+				C9FBDDAA80B235AA396898FE /* KujangIEC61850Tests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		F8125602F2968F0AE7938D09 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6777ADE24AFD79DA1853AAF0 /* CIEC61850.h in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		22512EBB315D6A626089E04F /* CIEC61850Shim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0F0BE88FD373A979FE8BCEB /* Build configuration list for PBXNativeTarget "CIEC61850Shim" */;
+			buildPhases = (
+				F8125602F2968F0AE7938D09 /* Headers */,
+				F027BB387C1933471D2886E9 /* Sources */,
+				F6EF8FB33B7941D9A101867D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CIEC61850Shim;
+			productName = CIEC61850Shim;
+			productReference = 97D25404D4D46E0D2990EA08 /* CIEC61850Shim.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		648881AAF92ACC0159DD9F40 /* IEC61850Kit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4ABC6859CD2BE7120114A68D /* Build configuration list for PBXNativeTarget "IEC61850Kit" */;
+			buildPhases = (
+				27433F32AA7688AF0849BA13 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFF19859FF3E991A8036A126 /* PBXTargetDependency */,
+			);
+			name = IEC61850Kit;
+			productName = IEC61850Kit;
+			productReference = 949B7546F3D9FF344711FBB7 /* IEC61850Kit.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		9F2C371A5B059B2B1138200E /* KujangIEC61850Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 036E484B970EBA3EDD7E2237 /* Build configuration list for PBXNativeTarget "KujangIEC61850Tests" */;
+			buildPhases = (
+				D12D2828FA42C4A73A4031F5 /* Sources */,
+				CCBF900C6E8CDCE53D44D761 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA1724A40EFFEDB93392FE8E /* PBXTargetDependency */,
+				D79E5615FB5E2C1C6563E12D /* PBXTargetDependency */,
+				2FA0679C1FBA1789BEBA291A /* PBXTargetDependency */,
+			);
+			name = KujangIEC61850Tests;
+			productName = KujangIEC61850Tests;
+			productReference = C9FBDDAA80B235AA396898FE /* KujangIEC61850Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A9C0224DAF22CDE9B2B605FD /* KujangIEC61850 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E657C47D978A098AA7DCADDB /* Build configuration list for PBXNativeTarget "KujangIEC61850" */;
+			buildPhases = (
+				49935711E5FCB406B6E370B9 /* Sources */,
+				379D4E7F34120950832CD55B /* Resources */,
+				2CFB6E240BE8B70136C3F495 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8C5DBC03E80CF9264CABA81E /* PBXTargetDependency */,
+			);
+			name = KujangIEC61850;
+			productName = KujangIEC61850;
+			productReference = 2AA91294CAED125CCBBF59BF /* KujangIEC61850.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6113336BCAFEE9371A0CCD63 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					22512EBB315D6A626089E04F = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					648881AAF92ACC0159DD9F40 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					9F2C371A5B059B2B1138200E = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					A9C0224DAF22CDE9B2B605FD = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 5DBEC8C3FF3A932D6199C4AB /* Build configuration list for PBXProject "KujangIEC61850" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 4064438617FB11D4BBB36798;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				22512EBB315D6A626089E04F /* CIEC61850Shim */,
+				648881AAF92ACC0159DD9F40 /* IEC61850Kit */,
+				A9C0224DAF22CDE9B2B605FD /* KujangIEC61850 */,
+				9F2C371A5B059B2B1138200E /* KujangIEC61850Tests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		379D4E7F34120950832CD55B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F142C9EFA71F0121D1955A6B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		27433F32AA7688AF0849BA13 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFC805BD016DD8508AC16649 /* CallbackBoxes.swift in Sources */,
+				10194F1E946A346B70FE4A8A /* ConnectionExecutor.swift in Sources */,
+				F660B65D6FCD9228B19CC1DB /* ConnectionProfile.swift in Sources */,
+				59F5CF35B9A99144C8265B3E /* ControlObject.swift in Sources */,
+				04F0CB6CB75AD135AE4B87E3 /* ControlTypes.swift in Sources */,
+				A0584B82FEC8987C1051DF19 /* FunctionalConstraint.swift in Sources */,
+				C66EE19E04775FF205CCB2F9 /* IEC61850Kit.swift in Sources */,
+				2E81A4C907BF2775F722825E /* IECError.swift in Sources */,
+				050BD3CC4A33098B74C5F607 /* IECTimestamp.swift in Sources */,
+				8798194D91533D4D12A0868A /* IECValue.swift in Sources */,
+				C4B907BF0059CBF7A468CEE0 /* IEDClient+Datasets.swift in Sources */,
+				912598E35879434E9A47AA2F /* IEDClient+Directory.swift in Sources */,
+				0EC8D7A3AA2F4FC7A9A11594 /* IEDClient+Reports.swift in Sources */,
+				9216D76C4845582842CCF133 /* IEDClient.swift in Sources */,
+				20A2E79CAC0AC9851BECDAAA /* LinkedListUtil.swift in Sources */,
+				F4DBF4FACE94F72A3AD922D9 /* MMSType.swift in Sources */,
+				066ACA61E7C2E8CB2F790BBC /* MMSValueCodec.swift in Sources */,
+				F24AC55E1930A9856C6FE093 /* ModelNode.swift in Sources */,
+				3FCC1B797CB77923893CB185 /* QualityValue.swift in Sources */,
+				6A53108FF4535E5DE76F9ABB /* ReportTypes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49935711E5FCB406B6E370B9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A28367961014D15CBC64523 /* AppEnvironment.swift in Sources */,
+				2FF557E0FD19DB51108D6F22 /* CSVWriter.swift in Sources */,
+				F483D16BC71371CCACBC5863 /* Components.swift in Sources */,
+				6B9FDB1F529D7BD91ABE5C83 /* KujangIEC61850App.swift in Sources */,
+				95C61A28B5F84943DAFE70C1 /* PastelTheme.swift in Sources */,
+				EBFDB497CA72990325E8D6F5 /* ProfileStore.swift in Sources */,
+				03EAE882F9953D40D0A89DA5 /* RootView.swift in Sources */,
+				28B29CCDD331EB869B8E38B8 /* SessionViewModel.swift in Sources */,
+				E7F8DE378095115BECFACD2D /* SessionWindowView.swift in Sources */,
+				F25D2E6758EEE79716B689CC /* WelcomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D12D2828FA42C4A73A4031F5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				171F7CCF50F5E4D81FD1DC6C /* CSVWriterTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F027BB387C1933471D2886E9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F6C41DAEC3EE9EDF0D8812D5 /* CIEC61850Shim.swift in Sources */,
+				F55714478DD6B95E7CC29C51 /* CIEC61850Trampolines.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2FA0679C1FBA1789BEBA291A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 22512EBB315D6A626089E04F /* CIEC61850Shim */;
+			targetProxy = D1363257FBA9681A29408D3F /* PBXContainerItemProxy */;
+		};
+		8C5DBC03E80CF9264CABA81E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 648881AAF92ACC0159DD9F40 /* IEC61850Kit */;
+			targetProxy = 34AB2E145E974EBDA4BED47D /* PBXContainerItemProxy */;
+		};
+		AA1724A40EFFEDB93392FE8E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A9C0224DAF22CDE9B2B605FD /* KujangIEC61850 */;
+			targetProxy = C33A518986A44B905EACDC24 /* PBXContainerItemProxy */;
+		};
+		BFF19859FF3E991A8036A126 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 22512EBB315D6A626089E04F /* CIEC61850Shim */;
+			targetProxy = 35ABF51AD41A41C96C0707C1 /* PBXContainerItemProxy */;
+		};
+		D79E5615FB5E2C1C6563E12D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 648881AAF92ACC0159DD9F40 /* IEC61850Kit */;
+			targetProxy = 0436CA06CAC6C5BBFA936D9F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		99AA8C2A42C793B96EDD3F08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (c) 2026 The Kujang IEC 61850 contributors";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Kujang IEC 61850 connects to IEC 61850 devices (IEDs) on your local network over MMS (TCP port 102).";
+				INFOPLIST_KEY_NSMainStoryboardFile = "";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.iec61850;
+				PRODUCT_NAME = "Kujang IEC 61850";
+			};
+			name = Release;
+		};
+		AF8364AD59952C02439E8850 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "";
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.CIEC61850Shim;
+				PRODUCT_NAME = CIEC61850Shim;
+			};
+			name = Release;
+		};
+		B6156E9F0C5759731BB0D3F0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.iec61850.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KujangIEC61850.app/Contents/MacOS/KujangIEC61850";
+			};
+			name = Release;
+		};
+		C91F1BF75574A787940AABBA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -disable-sandbox";
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		CCBC01F55EC41A5D34921C0C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -disable-sandbox";
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		CF03B06EE30A9214B3A67C0A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright (c) 2026 The Kujang IEC 61850 contributors";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Kujang IEC 61850 connects to IEC 61850 devices (IEDs) on your local network over MMS (TCP port 102).";
+				INFOPLIST_KEY_NSMainStoryboardFile = "";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.iec61850;
+				PRODUCT_NAME = "Kujang IEC 61850";
+			};
+			name = Debug;
+		};
+		D12EA89E53BB20446526F0A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "";
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.CIEC61850Shim;
+				PRODUCT_NAME = CIEC61850Shim;
+			};
+			name = Debug;
+		};
+		DFD6A6ABD245A440C5939E17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.iec61850.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KujangIEC61850.app/Contents/MacOS/KujangIEC61850";
+			};
+			name = Debug;
+		};
+		E7E94D395A8597CC49C7E57B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "";
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.IEC61850Kit;
+				PRODUCT_NAME = IEC61850Kit;
+			};
+			name = Release;
+		};
+		EFDEA48DB90AEEE8949EDA55 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACH_O_TYPE = staticlib;
+				MODULEMAP_FILE = "";
+				PRODUCT_BUNDLE_IDENTIFIER = org.kujang.IEC61850Kit;
+				PRODUCT_NAME = IEC61850Kit;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		036E484B970EBA3EDD7E2237 /* Build configuration list for PBXNativeTarget "KujangIEC61850Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DFD6A6ABD245A440C5939E17 /* Debug */,
+				B6156E9F0C5759731BB0D3F0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4ABC6859CD2BE7120114A68D /* Build configuration list for PBXNativeTarget "IEC61850Kit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EFDEA48DB90AEEE8949EDA55 /* Debug */,
+				E7E94D395A8597CC49C7E57B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5DBEC8C3FF3A932D6199C4AB /* Build configuration list for PBXProject "KujangIEC61850" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C91F1BF75574A787940AABBA /* Debug */,
+				CCBC01F55EC41A5D34921C0C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A0F0BE88FD373A979FE8BCEB /* Build configuration list for PBXNativeTarget "CIEC61850Shim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D12EA89E53BB20446526F0A0 /* Debug */,
+				AF8364AD59952C02439E8850 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E657C47D978A098AA7DCADDB /* Build configuration list for PBXNativeTarget "KujangIEC61850" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF03B06EE30A9214B3A67C0A /* Debug */,
+				99AA8C2A42C793B96EDD3F08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6113336BCAFEE9371A0CCD63 /* Project object */;
+}
