@@ -63,11 +63,8 @@ jobs:
           path: .deps
           key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
 
-      - name: Download XCFramework artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: CIEC61850.xcframework
-          path: Frameworks/CIEC61850.xcframework
+      - name: Build lib + example servers (cache-backed, incremental)
+        run: ./scripts/build-libiec61850.sh
 
       - name: Start test IEDs
         run: ./scripts/run-test-ieds.sh start
