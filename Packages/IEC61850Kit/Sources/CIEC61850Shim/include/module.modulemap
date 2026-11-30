@@ -1,0 +1,4 @@
+module CIEC61850 [system] {
+    umbrella header "CIEC61850.h"
+    export *
+}

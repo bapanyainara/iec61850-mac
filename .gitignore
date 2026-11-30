@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Build outputs (reproducible from scripts)
+.deps/
+Frameworks/
+build/
+DerivedData/
+*.xcresult
+
+# SPM
+.build/
+.swiftpm/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
+
+# Packaging
+dist/
+*.dmg
+
+# Local secrets / notes
+.env
