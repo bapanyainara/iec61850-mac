@@ -71,7 +71,7 @@ jobs:
         run: ./scripts/build-libiec61850.sh
 
       - name: Start test IEDs
-        run: ./scripts/run-test-ieds.sh start
+        run: ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
 
       - name: Run tests
         run: swift test --package-path Packages/IEC61850Kit
@@ -88,6 +88,8 @@ jobs:
           {
             echo "## CI failure details (\`${{ github.job }}\`)"
             echo '```'
+            echo "--- run-test-ieds.sh output ---"
+            cat .deps/test-ieds/start.log 2>/dev/null || echo "(no start log)"
             echo "--- basic.log ---"
             tail -40 .deps/test-ieds/basic.log 2>/dev/null || echo "(no log)"
             echo "--- control.log ---"

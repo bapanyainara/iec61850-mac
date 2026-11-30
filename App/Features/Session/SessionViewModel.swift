@@ -159,7 +159,7 @@ public final class SessionViewModel {
     // MARK: - Measured operations (FR-116)
 
     /// Runs a Kit call, logs it with duration, and maps errors.
-    func perform<T>(
+    func perform<T: Sendable>(
         _ service: String,
         reference: String? = nil,
         _ body: () async throws -> T
