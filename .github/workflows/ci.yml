@@ -71,7 +71,9 @@ jobs:
         run: ./scripts/build-libiec61850.sh
 
       - name: Start test IEDs
-        run: ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
+        run: |
+          mkdir -p .deps/test-ieds
+          ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
 
       - name: Run tests
         run: swift test --package-path Packages/IEC61850Kit
