@@ -15,6 +15,10 @@ on:
 
 # Prevent GitHub from cancelling a previous run of this workflow when a new
 # one starts (runs were observed being cancelled ~1 s after creation).
+permissions:
+  contents: read
+  pull-requests: write
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -76,6 +80,24 @@ jobs:
         if: always()
         run: ./scripts/run-test-ieds.sh stop
 
+      - name: Report failure details on PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI failure details (\`${{ github.job }}\`)"
+            echo '```'
+            echo "--- basic.log ---"
+            tail -40 .deps/test-ieds/basic.log 2>/dev/null || echo "(no log)"
+            echo "--- control.log ---"
+            tail -40 .deps/test-ieds/control.log 2>/dev/null || echo "(no log)"
+            echo "--- auth.log ---"
+            tail -40 .deps/test-ieds/auth.log 2>/dev/null || echo "(no log)"
+            echo '```'
+          } > /tmp/failure-report.md
+          gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
+
   app:
     name: Build + unit-test app (macOS 15, universal Release)
     runs-on: macos-15
@@ -105,8 +127,23 @@ jobs:
 
       - name: Build app (Debug, current arch)
         run: |
+          set -o pipefail
           xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Debug -derivedDataPath .deps/DerivedData build
+            -configuration Debug -derivedDataPath .deps/DerivedData build \
+            2>&1 | tee .deps/app-build.log
+
+      - name: Report failure details on PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## CI failure details (\`${{ github.job }}\`)"
+            echo '```'
+            grep -E "error:|warning:|BUILD" .deps/app-build.log 2>/dev/null | tail -40 || echo "(no log)"
+            echo '```'
+          } > /tmp/failure-report.md
+          gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
 
       - name: Run app unit tests
         run: |
