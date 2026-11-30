@@ -1,0 +1,113 @@
+@font-face{font-family:"Inter K";src:url(fonts/inter-400.ttf);font-weight:400}
+@font-face{font-family:"Inter K";src:url(fonts/inter-400i.ttf);font-weight:400;font-style:italic}
+@font-face{font-family:"Inter K";src:url(fonts/inter-500.ttf);font-weight:500}
+@font-face{font-family:"Inter K";src:url(fonts/inter-600.ttf);font-weight:600}
+@font-face{font-family:"Inter K";src:url(fonts/inter-700.ttf);font-weight:700}
+@font-face{font-family:"Jakarta K";src:url(fonts/jakarta-600.ttf);font-weight:600}
+@font-face{font-family:"Jakarta K";src:url(fonts/jakarta-700.ttf);font-weight:700}
+@font-face{font-family:"Jakarta K";src:url(fonts/jakarta-800.ttf);font-weight:800}
+@font-face{font-family:"Mono K";src:url(fonts/mono-400.ttf);font-weight:400}
+@font-face{font-family:"Mono K";src:url(fonts/mono-500.ttf);font-weight:500}
+
+:root{
+  --canvas:#F4F0F8; --base:#FFFBFE; --sunken:#EBE6F3; --rowalt:#F7F3FB;
+  --bsub:#E6E0EE; --bdef:#D0C8DC; --bstr:#B4ABC4;
+  --t1:#2A2438; --t2:#524C62; --t3:#6A6478; --link:#255A8C;
+  --lav-fill:#EDE3FB; --lav-mid:#6F58B8; --lav-ink:#4A3680;
+  --sky-fill:#D5EAF8; --sky-mid:#2F74A8; --sky-ink:#1A5278;
+  --mint-fill:#D5F3E6; --mint-mid:#1C7A54; --mint-ink:#165C3E;
+  --butter-fill:#FBEFC2; --butter-ink:#6A5208; --butter-mid:#8A6A10;
+  --peach-fill:#FFE3D4; --peach-mid:#C05628; --rose-mid:#B84460;
+}
+@page{size:A4;margin:19mm 16mm 17mm 16mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Inter K",Inter,sans-serif;font-size:9.4pt;line-height:1.5;color:var(--t1);margin:0;
+}
+a{color:var(--link);text-decoration:none}
+p{margin:0 0 6pt}
+strong{font-weight:600}
+
+/* document opener */
+.doc{break-before:page}
+.doc-opener{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--lav-mid);
+  padding-bottom:8pt;margin-bottom:12pt}
+.eyebrow{font-family:"Jakarta K";font-weight:700;font-size:8pt;letter-spacing:.18em;color:var(--lav-mid);text-transform:uppercase}
+.doc-num{font-family:"Jakarta K";font-weight:800;font-size:34pt;color:var(--lav-fill);line-height:1;-webkit-text-stroke:1px var(--lav-mid)}
+h1{font-family:"Jakarta K";font-weight:800;font-size:23pt;line-height:1.15;letter-spacing:-.02em;margin:4pt 0 0;color:var(--t1)}
+h2{font-family:"Jakarta K";font-weight:700;font-size:14pt;letter-spacing:-.01em;margin:16pt 0 6pt;color:var(--t1);
+  break-after:avoid;padding-left:9pt;border-left:3.5pt solid var(--lav-mid);line-height:1.25}
+h3{font-family:"Jakarta K";font-weight:700;font-size:10.8pt;margin:12pt 0 4pt;color:var(--lav-ink);break-after:avoid}
+h4{font-family:"Jakarta K";font-weight:600;font-size:9.8pt;margin:9pt 0 3pt;color:var(--t2);break-after:avoid}
+hr{border:none;border-top:1px solid var(--bsub);margin:10pt 0}
+ul,ol{margin:0 0 6pt;padding-left:15pt} li{margin:1.5pt 0}
+li input[type=checkbox]{margin-right:4pt}
+
+/* tables */
+table{width:100%;border-collapse:separate;border-spacing:0;margin:5pt 0 10pt;font-size:8.1pt;line-height:1.38;
+  border:1px solid var(--bdef);border-radius:5pt;overflow:hidden;break-inside:auto}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th{background:var(--lav-fill);color:var(--lav-ink);font-family:"Inter K";font-weight:600;text-align:left;padding:4pt 5pt;
+  border-bottom:1px solid var(--bdef);font-size:7.8pt;letter-spacing:.01em}
+td{padding:3.6pt 5pt;border-bottom:1px solid var(--bsub);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--rowalt)}
+tbody tr:last-child td{border-bottom:none}
+table.meta{font-size:8.4pt;width:auto;min-width:62%;border-color:var(--bsub)}
+table.meta thead{display:none}
+table.meta td:first-child{font-weight:600;color:var(--t2);white-space:nowrap;background:var(--canvas)}
+td code,th code{font-size:7.4pt;padding:0 1.5pt}
+td.nowrap,th.nowrap{white-space:nowrap}
+td:first-child code{white-space:nowrap}
+
+/* code */
+code{font-family:"Mono K",monospace;font-size:8pt;background:var(--lav-fill);color:var(--lav-ink);padding:.3pt 2pt;border-radius:3pt}
+pre{background:var(--canvas);border:1px solid var(--bsub);border-left:3pt solid var(--lav-mid);border-radius:5pt;
+  padding:7pt 9pt;margin:5pt 0 10pt;white-space:pre-wrap;word-break:break-word;break-inside:avoid}
+pre code{background:none;color:var(--t1);padding:0;font-size:7.6pt;line-height:1.45}
+
+blockquote{margin:6pt 0 10pt;padding:7pt 11pt;background:var(--lav-fill);border-radius:6pt;color:var(--lav-ink);border:none}
+blockquote p{margin:0}
+
+/* executive summary cards */
+.sum{border-radius:7pt;padding:9pt 11pt 9pt 11pt;margin:0 0 8pt;break-inside:avoid;position:relative}
+.sum-en{background:var(--sky-fill);color:#14324a;border-left:3.5pt solid var(--sky-mid)}
+.sum-id{background:var(--mint-fill);color:#103f2b;border-left:3.5pt solid var(--mint-mid)}
+.sum strong:first-child{display:block;font-family:"Jakarta K";font-weight:700;font-size:7.6pt;letter-spacing:.16em;text-transform:uppercase;margin-bottom:3pt}
+.sum-en strong:first-child{color:var(--sky-ink)} .sum-id strong:first-child{color:var(--mint-ink)}
+.sum code{background:rgba(255,255,255,.55)}
+
+.oq{display:inline;background:var(--butter-fill);color:var(--butter-ink);font-weight:600;font-size:.86em;border:1px solid #E9D68A;border-radius:99pt;padding:0 4pt;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}
+.oq code{background:none;color:inherit;padding:0}
+
+/* mermaid */
+.mermaid-wrap{background:var(--base);border:1px solid var(--bsub);border-radius:7pt;padding:8pt;margin:6pt 0 12pt;
+  text-align:center;break-inside:avoid}
+.mermaid-wrap svg{max-width:100%;height:auto}
+.mermaid-wrap.tall svg{max-height:200mm}
+pre.mermaid{background:none;border:none;padding:0;margin:0;white-space:pre}
+
+img.figure{max-width:100%;border-radius:7pt;border:1px solid var(--bsub)}
+.figcap{font-size:7.8pt;color:var(--t3);text-align:center;margin-top:3pt}
+
+/* TOC */
+.toc{break-before:page}
+.toc h1{margin-bottom:12pt}
+.toc-doc{display:flex;align-items:baseline;gap:8pt;margin:12pt 0 3pt;font-family:"Jakarta K";font-weight:700;font-size:12pt;
+  border-bottom:1px solid var(--bdef);padding-bottom:3pt}
+.toc-doc .n{color:var(--lav-mid);font-size:10pt;width:20pt}
+.toc-doc .t{flex:1}
+.toc-doc .p,.toc-sec .p{font-family:"Inter K";font-weight:600;color:var(--lav-ink);font-variant-numeric:tabular-nums}
+.toc-sec{display:flex;gap:6pt;margin:1.5pt 0 1.5pt 28pt;font-size:8.8pt;color:var(--t2)}
+.toc-sec .t{flex:1;overflow:hidden;white-space:nowrap}
+.toc-sec .t::after{content:" . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .";color:var(--bstr)}
+
+/* about page */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:9pt;margin-top:8pt}
+.card{background:var(--base);border:1px solid var(--bsub);border-radius:8pt;padding:9pt 11pt;break-inside:avoid}
+.card h4{margin-top:0;color:var(--lav-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:5pt;margin:6pt 0}
+.chip{display:inline-flex;align-items:center;gap:4pt;border-radius:99pt;padding:1.5pt 8pt;font-size:8pt;font-weight:600}
+.chip i{width:6pt;height:6pt;border-radius:50%;display:inline-block}
+
+.rid{white-space:nowrap}
