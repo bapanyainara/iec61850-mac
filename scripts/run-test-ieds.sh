@@ -40,12 +40,21 @@ start_one() {
         return 0
     fi
     log "starting $name on 127.0.0.1:$port"
-    export DYLD_INSERT_LIBRARIES="$ROOT/.deps/unbuffer.dylib"
+    # Unbuffered stdout only when the shim was built (test logs are parsed
+    # by TC-CTL-07); never fail the server because of it.
+    if [ -f "$ROOT/.deps/unbuffer.dylib" ]; then
+        export DYLD_INSERT_LIBRARIES="$ROOT/.deps/unbuffer.dylib"
+    fi
     "$EXAMPLES/$binary" "$port" >"$RUN_DIR/$name.log" 2>&1 &
     echo $! >"$RUN_DIR/$name.pid"
-    # give it a moment to bind
-    sleep 0.5
+    # give it up to 5 s to bind (slow/loaded CI runners)
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        kill -0 "$(cat "$RUN_DIR/$name.pid")" 2>/dev/null && break
+        sleep 0.5
+    done
     if ! kill -0 "$(cat "$RUN_DIR/$name.pid")" 2>/dev/null; then
+        log "server log follows:"
+        cat "$RUN_DIR/$name.log" 2>/dev/null || true
         fail "$name failed to start; see $RUN_DIR/$name.log"
     fi
 }
