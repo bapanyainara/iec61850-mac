@@ -72,6 +72,7 @@ jobs:
 
       - name: Start test IEDs
         run: |
+          set -o pipefail
           mkdir -p .deps/test-ieds
           ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
 
@@ -144,15 +145,19 @@ jobs:
           {
             echo "## CI failure details (\`${{ github.job }}\`)"
             echo '```'
-            grep -E "error:|warning:|BUILD" .deps/app-build.log 2>/dev/null | tail -40 || echo "(no log)"
+            grep -E "error:|warning:|BUILD" .deps/app-build.log 2>/dev/null | tail -40 || echo "(no build log)"
+            echo "--- app-test.log ---"
+            grep -E "error:|failed|Executed|Test Suite" .deps/app-test.log 2>/dev/null | tail -40 || echo "(no test log)"
             echo '```'
           } > /tmp/failure-report.md
           gh pr comment "${{ github.event.pull_request.number }}"             --body-file /tmp/failure-report.md || true
 
       - name: Run app unit tests
         run: |
+          set -o pipefail
           xcodebuild -project KujangIEC61850.xcodeproj -scheme KujangIEC61850 \
-            -configuration Debug -derivedDataPath .deps/DerivedData test
+            -configuration Debug -derivedDataPath .deps/DerivedData test \
+            2>&1 | tee .deps/app-test.log
 
       - name: Build universal Release app (TC-BLD-02)
         run: |
