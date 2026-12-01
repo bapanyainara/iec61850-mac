@@ -25,8 +25,8 @@
 
 - [ ] SCL viewer (ICD/CID/IID/SCD/SSD), structural validation, optional XSD with user schema
 - [ ] Communication section view, "Connect to this IED"
-- [ ] File services (browse, get, set, delete, rename)
-- [ ] Log service (LCB, query by time / after entry)
+- [x] File services (browse, get, set, delete, rename)
+- [x] Log service (LCB, query by time / after entry)
 - [ ] Dynamic datasets (create/delete), dataset write, poll-as-dataset
 - [ ] TLS (mbedTLS) with certificates, pinning, CRL, version bounds
 - [ ] BPF access via ChmodBPF-style permissions: guided setup + detection (helper waits for Developer ID)
