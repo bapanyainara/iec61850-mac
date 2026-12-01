@@ -24,6 +24,7 @@ open class IECCallbackBox {
     open func reportReceived(_ report: OpaquePointer?) {}
     open func commandTerminationReceived(_ control: OpaquePointer?) {}
     open func genericServiceCompleted(invokeId: UInt32, error: IedClientError) {}
+    open func gooseReceived(_ subscriber: OpaquePointer?) {}
 }
 
 // MARK: - Connection state changed
@@ -102,3 +103,18 @@ public func kujangGenericService(
 
 /// C function-pointer type for the generic service handler.
 public let kujangGenericServiceHandler: IedConnection_GenericServiceHandler = kujangGenericService
+
+// MARK: - GOOSE listener (receiver thread)
+
+@_cdecl("kujang_goose_listener")
+public func kujangGooseListener(
+    _ subscriber: OpaquePointer?,
+    _ parameter: UnsafeMutableRawPointer?
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .gooseReceived(subscriber)
+}
+
+/// C function-pointer type for GooseSubscriber_setListener.
+public let kujangGooseListenerHandler: GooseListener = kujangGooseListener

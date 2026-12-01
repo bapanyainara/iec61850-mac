@@ -26,6 +26,7 @@ public final class AppModel {
 
     public let profileStore = ProfileStore()
     public let activity = ActivityLog()
+    public let gooseMonitor = GooseMonitorModel()
     public var activeSession: SessionViewModel?
     public var appearance: Appearance = .system
     public var showWelcome = true
@@ -66,6 +67,7 @@ struct KujangIEC61850App: App {
                 .environment(appModel)
                 .preferredColorScheme(appModel.effectiveColorScheme)
                 .frame(minWidth: 1100, minHeight: 700)
+                .background(GooseWindowOpener())
         }
         .commands {
             CommandGroup(replacing: .newItem) {
@@ -81,6 +83,12 @@ struct KujangIEC61850App: App {
                 Button("Disconnect") { Task { await appModel.disconnectCurrent() } }
                     .keyboardShortcut(.return, modifiers: [.command, .shift])
                     .disabled(appModel.activeSession == nil)
+            }
+            CommandMenu("Streams") {
+                Button("GOOSE Monitor") {
+                    NotificationCenter.default.post(name: .kujangOpenGooseMonitor, object: nil)
+                }
+                .keyboardShortcut("1", modifiers: .command)
             }
             CommandMenu("Data") {
                 Button("Export Watch List CSV…") {
@@ -106,10 +114,33 @@ struct KujangIEC61850App: App {
                 }
             }
         }
+
+        Window("GOOSE Monitor", id: "goose-monitor") {
+            GooseMonitorView()
+                .environment(appModel)
+                .preferredColorScheme(appModel.effectiveColorScheme)
+                .frame(minWidth: 980, minHeight: 640)
+        }
     }
 }
 
 extension Notification.Name {
     static let kujangExportWatchCSV = Notification.Name("org.kujang.iec61850.export.watch")
     static let kujangExportActivityCSV = Notification.Name("org.kujang.iec61850.export.activity")
+    static let kujangOpenGooseMonitor = Notification.Name("org.kujang.iec61850.window.goose")
+}
+
+/// Opens the GOOSE monitor from the Streams menu (⌘1). Lives in the main
+/// window so `openWindow` is available.
+private struct GooseWindowOpener: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .onReceive(NotificationCenter.default.publisher(for: .kujangOpenGooseMonitor)) { _ in
+                openWindow(id: "goose-monitor")
+            }
+            .accessibilityHidden(true)
+    }
 }
