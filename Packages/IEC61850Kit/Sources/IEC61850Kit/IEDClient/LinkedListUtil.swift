@@ -5,6 +5,7 @@
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
 
 import CIEC61850
+import Darwin
 
 public enum LinkedListUtil {
     /// Copies all `char*` elements of a list, then destroys the list and
@@ -42,5 +43,52 @@ public enum LinkedListUtil {
     public static func destroy(_ list: LinkedList?) {
         guard let list else { return }
         LinkedList_destroy(list)
+    }
+
+    /// Builds a LinkedList of C strings, calls `body`, then frees both the
+    /// list nodes and the copies. The strings only need to stay alive for
+    /// the duration of the libiec61850 call (it copies what it needs).
+    static func withCStringList<T>(_ strings: [String], _ body: (LinkedList) throws -> T) rethrows -> T {
+        guard let list = LinkedList_create() else {
+            preconditionFailure("LinkedList_create failed")
+        }
+        var copies: [UnsafeMutablePointer<CChar>] = []
+        copies.reserveCapacity(strings.count)
+        for string in strings {
+            // Extra byte so an in-place edit in the library cannot walk off the end.
+            guard let copy = strndup(string, string.utf8.count + 8) else { continue }
+            copies.append(copy)
+            LinkedList_add(list, UnsafeMutableRawPointer(copy))
+        }
+        defer {
+            LinkedList_destroyStatic(list)
+            for copy in copies {
+                free(copy)
+            }
+        }
+        return try body(list)
+    }
+
+    /// Walks a list of `MmsValue*` access results, copying each data-access
+    /// error, then deletes the values and the list.
+    static func dataAccessErrors(_ list: LinkedList?) -> [MmsDataAccessError] {
+        guard let list else { return [] }
+        var result: [MmsDataAccessError] = []
+        var element = LinkedList_getNext(list)
+        while let current = element {
+            if let data = current.pointee.data {
+                let value = OpaquePointer(data)
+                if MmsValue_getType(value) == CIEC61850.MMS_DATA_ACCESS_ERROR {
+                    result.append(MmsValue_getDataAccessError(value))
+                } else {
+                    result.append(CIEC61850.DATA_ACCESS_ERROR_SUCCESS)
+                }
+                MmsValue_delete(value)
+            }
+            element = LinkedList_getNext(current)
+        }
+        // destroy() would free() each element again. The values are already deleted.
+        LinkedList_destroyStatic(list)
+        return result
     }
 }

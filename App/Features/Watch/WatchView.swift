@@ -133,7 +133,9 @@ struct WatchView: View {
     }
 
     private func sourceLabel(_ entry: WatchEntry) -> String {
-        entry.source == .poll ? "Source: MMS polling" : "Source: report"
+        if entry.source == .report { return "Source: report" }
+        if entry.polledAsDataSet { return "Source: dataset poll" }
+        return "Source: MMS polling"
     }
 
     @ViewBuilder
@@ -195,6 +197,15 @@ struct WatchView: View {
             Text("\(session.watchEntries.count) pinned")
                 .font(.caption)
                 .foregroundStyle(Color.naraTextSecondary)
+
+            Toggle("Poll as dataset", isOn: Binding(
+                get: { session.pollAsDataSet },
+                set: { session.setPollAsDataSet($0) }
+            ))
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .help("Read watched members of the same dataset in one MMS request (FR-025)")
+            .accessibilityLabel("Poll as dataset")
 
             if let exportError {
                 HStack(spacing: 4) {

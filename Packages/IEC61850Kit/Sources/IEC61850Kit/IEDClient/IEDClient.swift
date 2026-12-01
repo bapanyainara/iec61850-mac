@@ -54,6 +54,12 @@ public actor IEDClient {
     var reconnectGeneration = 0
     var destroyed = false
 
+    /// Member lists cached so a poll-as-dataset cycle does not repeat
+    /// GetDataSetDirectory (FR-025, TC-RW-09).
+    var dataSetMemberCache: [String: [String]] = [:]
+
+    let tlsEventBox: TLSEventBox
+
     // MARK: - Lifecycle
 
     /// Creates a connection object. No network activity happens here.
@@ -76,6 +82,12 @@ public actor IEDClient {
         self.stateBox = ConnectionStateBox(continuation: continuation)
         self.stateUpdates = stream
 
+        let (tlsStream, tlsContinuation) = AsyncStream.makeStream(
+            of: TLSSecurityEvent.self, bufferingPolicy: .bufferingNewest(64)
+        )
+        self.tlsEvents = tlsStream
+        self.tlsEventBox = TLSEventBox(continuation: tlsContinuation)
+
         if let connection {
             let box = Unmanaged.passUnretained(stateBox).toOpaque()
             IedConnection_installStateChangedHandler(connection, kujangConnectionStateChangedHandler, box)
@@ -85,6 +97,10 @@ public actor IEDClient {
 
     /// AsyncStream of connection states (FR-004). Safe to read from any actor.
     public nonisolated let stateUpdates: AsyncStream<ConnectionState>
+
+    /// TLS security events for this association (FR-111). Messages are
+    /// redacted before they are yielded. Safe to read from any actor.
+    public nonisolated let tlsEvents: AsyncStream<TLSSecurityEvent>
 
     /// Current connection state.
     public var state: ConnectionState {
@@ -103,6 +119,7 @@ public actor IEDClient {
             IedConnection_close(connection)
             handle.connection = nil
         }
+        tlsEventBox.continuation.finish()
     }
 
     // MARK: - Association (FR-004, FR-005, FR-006, FR-007)
@@ -120,6 +137,8 @@ public actor IEDClient {
         // ACSE parameters (password auth, AP-title, selectors) must be set
         // before connect (FR-001, FR-007).
         applyISOConnectionParameters(connection: connection)
+        // TLS configuration is applied before the TCP handshake (FR-110).
+        try applyTLSConfiguration(connection: connection)
 
         stateBox.markExpectedClose(false)
         stateBox.continuation.yield(.connecting)
@@ -133,6 +152,12 @@ public actor IEDClient {
             throw IECError.from(error)
         }
         stateBox.continuation.yield(.connected)
+        if profile.tls.enabled {
+            tlsEventBox.emit(TLSSecurityEvent(
+                severity: .info, code: Int(CIEC61850.TLS_EVENT_CODE_INF_SESSION_ESTABLISHED),
+                message: "TLS session established"
+            ))
+        }
 
         // Auto-reconnect supervision (FR-006).
         if profile.autoReconnect, reconnectTask == nil {
@@ -275,7 +300,9 @@ public actor IEDClient {
         // Destroy on the executor thread; the lib thread is joined by destroy.
         IedConnection_destroy(connection)
         handle.connection = nil
+        dataSetMemberCache.removeAll()
         stateBox.continuation.finish()
+        tlsEventBox.continuation.finish()
     }
 
     // MARK: - Read / write (FR-020 – FR-023)

@@ -91,10 +91,20 @@ public enum MMSValueCodec {
 
     // MARK: - Encoding (IECValue → MmsValue)
 
+    /// Overwrites an existing MmsValue, such as one element of a dataset the
+    /// server just returned.
+    public static func overwrite(
+        _ target: OpaquePointer,
+        with value: IECValue,
+        spec: UnsafeMutablePointer<MmsVariableSpecification>?
+    ) throws {
+        try encode(value, into: target, spec: spec)
+    }
+
     /// Builds a fresh MmsValue from the variable specification of the target
     /// attribute and encodes `value` into it, validating ranges client-side
-    /// (FR-022). Returns nil + throws on validation failure. The caller owns
-    /// the returned MmsValue and must call MmsValue_delete.
+    /// (FR-022). The caller owns the returned MmsValue and must call
+    /// MmsValue_delete.
     public static func encode(
         _ value: IECValue,
         spec: UnsafeMutablePointer<MmsVariableSpecification>?

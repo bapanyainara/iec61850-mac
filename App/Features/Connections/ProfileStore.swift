@@ -69,20 +69,31 @@ public final class ProfileStore {
 
     @discardableResult
     public func add(_ profile: ConnectionProfile) -> ConnectionProfile {
-        profiles.append(profile)
+        let stored = withoutSecrets(profile)
+        profiles.append(stored)
         sortAndSave()
-        return profile
+        return stored
     }
 
     public func update(_ profile: ConnectionProfile) {
         guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else { return }
-        profiles[index] = profile
+        profiles[index] = withoutSecrets(profile)
         sortAndSave()
+    }
+
+    /// The stored profile list holds paths and flags only. Passwords, TLS
+    /// passphrases and key bytes stay in the Keychain (NFR-SEC-04).
+    private func withoutSecrets(_ profile: ConnectionProfile) -> ConnectionProfile {
+        var stored = profile
+        stored.password = nil
+        stored.tlsPrivateKeyPassphrase = nil
+        stored.tlsPrivateKeyData = nil
+        return stored
     }
 
     public func delete(_ profile: ConnectionProfile) {
         profiles.removeAll { $0.id == profile.id }
-        deleteSecret(for: profile.id)
+        deleteAllSecrets(for: profile.id)
         save()
     }
 
@@ -91,6 +102,14 @@ public final class ProfileStore {
         copy.id = UUID()
         copy.name = profile.name + " copy"
         copy.password = nil
+        copy.tlsPrivateKeyPassphrase = nil
+        copy.tlsPrivateKeyData = nil
+        // A Keychain key belongs to the original id. A file path is only a
+        // reference to a file the user already chose, so it can be kept.
+        if copy.tls.privateKeyInKeychain {
+            copy.tls.privateKeyInKeychain = false
+            copy.tls.privateKeyPath = nil
+        }
         profiles.append(copy)
         sortAndSave()
         return copy
@@ -134,18 +153,84 @@ public final class ProfileStore {
     }
 
     private func deleteSecret(for profileID: UUID) {
+        deleteKeychainItem(account: profileID.uuidString)
+    }
+
+    /// Removes the password, the TLS passphrase and the TLS private key (FR-112).
+    public func deleteAllSecrets(for profileID: UUID) {
+        deleteKeychainItem(account: profileID.uuidString)
+        deleteKeychainItem(account: tlsPassphraseAccount(profileID))
+        deleteKeychainItem(account: tlsKeyAccount(profileID))
+    }
+
+    private func deleteKeychainItem(account: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: profileID.uuidString,
+            kSecAttrAccount as String: account,
         ]
         SecItemDelete(query as CFDictionary)
     }
 
-    /// Profile with its Keychain password attached (for connecting).
+    private func tlsPassphraseAccount(_ profileID: UUID) -> String {
+        profileID.uuidString + ".tls.passphrase"
+    }
+
+    private func tlsKeyAccount(_ profileID: UUID) -> String {
+        profileID.uuidString + ".tls.key"
+    }
+
+    public func tlsPassphrase(for profileID: UUID) -> String? {
+        guard let data = copyKeychainData(account: tlsPassphraseAccount(profileID)) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    public func setTLSPassphrase(_ passphrase: String?, for profileID: UUID) {
+        deleteKeychainItem(account: tlsPassphraseAccount(profileID))
+        guard let passphrase, !passphrase.isEmpty else { return }
+        addKeychainItem(account: tlsPassphraseAccount(profileID), data: Data(passphrase.utf8))
+    }
+
+    public func tlsPrivateKey(for profileID: UUID) -> Data? {
+        copyKeychainData(account: tlsKeyAccount(profileID))
+    }
+
+    public func setTLSPrivateKey(_ key: Data?, for profileID: UUID) {
+        deleteKeychainItem(account: tlsKeyAccount(profileID))
+        guard let key, !key.isEmpty else { return }
+        addKeychainItem(account: tlsKeyAccount(profileID), data: key)
+    }
+
+    private func copyKeychainData(account: String) -> Data? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess, let data = result as? Data else { return nil }
+        return data
+    }
+
+    private func addKeychainItem(account: String, data: Data) {
+        let attributes: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data,
+        ]
+        SecItemAdd(attributes as CFDictionary, nil)
+    }
+
+    /// Profile with its Keychain secrets attached (for connecting).
     public func profileWithSecret(_ id: UUID) -> ConnectionProfile? {
         guard var profile = profile(with: id) else { return nil }
         profile.password = password(for: id)
+        profile.tlsPrivateKeyPassphrase = tlsPassphrase(for: id)
+        profile.tlsPrivateKeyData = tlsPrivateKey(for: id)
         return profile
     }
 
@@ -167,6 +252,9 @@ public final class ProfileStore {
                 incoming.id = UUID()
             }
             incoming.password = nil // secrets are never imported
+            incoming.tlsPrivateKeyPassphrase = nil
+            incoming.tlsPrivateKeyData = nil
+            incoming.tls.privateKeyInKeychain = false
             profiles.append(incoming)
             imported += 1
         }

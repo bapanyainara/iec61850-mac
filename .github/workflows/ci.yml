@@ -6,6 +6,8 @@
 # One job by design: GitHub's macos-15 queue cancels jobs that wait more
 # than ~15 minutes during congestion, and dependent jobs then skip. A
 # single job is one queue ticket; with the .deps cache the build is fast.
+# The cache key includes the mbedTLS lock files so a TLS build is not
+# restored from a pre-TLS archive.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 The Kujang IEC 61850 contributors
@@ -37,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .deps
-          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
+          key: libiec61850-${{ hashFiles('Vendor/libiec61850.lock', 'Vendor/mbedtls.lock', 'Vendor/mbedtls-2.28.lock', 'scripts/build-libiec61850.sh') }}-${{ runner.os }}
 
       - name: Build libiec61850 XCFramework + example servers
         run: ./scripts/build-libiec61850.sh
@@ -105,6 +107,10 @@ jobs:
             tail -40 .deps/test-ieds/control.log 2>/dev/null || echo "(no log)"
             echo "--- auth.log ---"
             tail -40 .deps/test-ieds/auth.log 2>/dev/null || echo "(no log)"
+            echo "--- tls.log ---"
+            tail -40 .deps/test-ieds/tls.log 2>/dev/null || echo "(no log)"
+            echo "--- tls12.log ---"
+            tail -40 .deps/test-ieds/tls12.log 2>/dev/null || echo "(no log)"
             echo "--- files.log ---"
             tail -40 .deps/test-ieds/files.log 2>/dev/null || echo "(no log)"
             echo "--- logging.log ---"

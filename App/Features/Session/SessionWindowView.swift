@@ -45,6 +45,14 @@ struct SessionWindowView: View {
             if session.state == .lost || session.state == .closed {
                 reconnectBanner
             }
+            if session.profile.tls.enabled && !session.profile.tls.chainValidation {
+                Banner(
+                    kind: .warning,
+                    message: "Certificate chain validation is off",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .accessibilityLabel("Certificate chain validation is off")
+            }
             HSplitView {
                 leftPane
                 if showInspector {

@@ -35,6 +35,10 @@ struct DatasetsView: View {
     @State private var deletable = false
     @State private var memberError: String?
     @State private var memberBusy = false
+    @State private var showingCreate = false
+    @State private var showingWrite = false
+    @State private var confirmingDelete = false
+    @State private var actionError: String?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -45,6 +49,25 @@ struct DatasetsView: View {
         }
         .background(Color.naraBase)
         .task { await reload() }
+        .sheet(isPresented: $showingCreate) {
+            CreateDatasetSheet(session: session) {
+                Task { await reload() }
+            }
+        }
+        .sheet(isPresented: $showingWrite) {
+            WriteDatasetSheet(
+                session: session,
+                reference: selection ?? "",
+                members: members,
+                current: values
+            )
+        }
+        .alert("Delete dataset?", isPresented: $confirmingDelete) {
+            Button("Delete", role: .destructive) { Task { await deleteSelection() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("“\(selection ?? "")” will be deleted on the IED.")
+        }
         .onChange(of: selection) { _, newValue in
             Task { await loadMembers(newValue) }
         }
@@ -65,6 +88,15 @@ struct DatasetsView: View {
                 if isLoading {
                     ProgressView().controlSize(.small)
                 }
+                Button {
+                    showingCreate = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.borderless)
+                .disabled(session.state != .connected)
+                .help("Create a dynamic dataset (FR-053)")
+                .accessibilityLabel("Create dataset")
                 Button {
                     Task { await reload() }
                 } label: {
@@ -120,12 +152,25 @@ struct DatasetsView: View {
                         ProgressView().controlSize(.small)
                     }
                     Spacer()
+                    Button("Write…") { showingWrite = true }
+                        .disabled(members.isEmpty || memberBusy)
+                        .help("Write all dataset members in one request (FR-052)")
+                        .accessibilityLabel("Write dataset values")
+                    if deletable {
+                        Button("Delete") { confirmingDelete = true }
+                            .disabled(memberBusy)
+                            .help("Delete this dynamic dataset (FR-053)")
+                            .accessibilityLabel("Delete dataset")
+                    }
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 10)
                 Divider()
                 if let memberError {
                     Banner(kind: .alarm, message: memberError, systemImage: "xmark.octagon.fill")
+                }
+                if let actionError {
+                    Banner(kind: .alarm, message: actionError, systemImage: "xmark.octagon.fill")
                 }
                 if members.isEmpty && !memberBusy && memberError == nil {
                     EmptyStateView(
@@ -229,6 +274,19 @@ struct DatasetsView: View {
             if selection == reference { memberError = error.description }
         } catch {
             if selection == reference { memberError = error.localizedDescription }
+        }
+    }
+
+    private func deleteSelection() async {
+        guard let selection else { return }
+        actionError = nil
+        do {
+            try await session.deleteDataSet(selection)
+            await reload()
+        } catch let error as IECError {
+            actionError = error.description
+        } catch {
+            actionError = error.localizedDescription
         }
     }
 }

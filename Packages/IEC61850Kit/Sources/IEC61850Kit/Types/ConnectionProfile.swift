@@ -29,9 +29,17 @@ public struct ConnectionProfile: Sendable, Hashable, Codable, Identifiable {
     /// Production-tagged profiles require extra confirmation for operates
     /// (NFR-SEC-01).
     public var isProduction: Bool
+    /// TLS settings without secrets (FR-110). Disabled profiles omit the
+    /// handshake entirely.
+    public var tls: TLSSettings
 
     /// Transient: ACSE password from the Keychain; never persisted.
     public var password: String?
+    /// Transient: private-key passphrase from the Keychain (FR-112).
+    public var tlsPrivateKeyPassphrase: String?
+    /// Transient: private-key bytes from the Keychain when
+    /// `tls.privateKeyInKeychain` is set (FR-112). Never encoded.
+    public var tlsPrivateKeyData: Data?
 
     public init(
         id: UUID = UUID(),
@@ -46,7 +54,10 @@ public struct ConnectionProfile: Sendable, Hashable, Codable, Identifiable {
         colorTag: Int = 0,
         autoReconnect: Bool = false,
         isProduction: Bool = false,
-        password: String? = nil
+        tls: TLSSettings = .disabled,
+        password: String? = nil,
+        tlsPrivateKeyPassphrase: String? = nil,
+        tlsPrivateKeyData: Data? = nil
     ) {
         self.id = id
         self.name = name
@@ -60,7 +71,10 @@ public struct ConnectionProfile: Sendable, Hashable, Codable, Identifiable {
         self.colorTag = colorTag
         self.autoReconnect = autoReconnect
         self.isProduction = isProduction
+        self.tls = tls
         self.password = password
+        self.tlsPrivateKeyPassphrase = tlsPrivateKeyPassphrase
+        self.tlsPrivateKeyData = tlsPrivateKeyData
     }
 
     public var endpointDescription: String {
@@ -75,13 +89,54 @@ public struct ConnectionProfile: Sendable, Hashable, Codable, Identifiable {
         if port == 0 { return "Port must be between 1 and 65535." }
         if connectTimeoutMs < 100 { return "Connect timeout must be ≥ 100 ms." }
         if requestTimeoutMs < 100 { return "Request timeout must be ≥ 100 ms." }
+        if let tlsError = tls.validationError { return tlsError }
         return nil
     }
 
-    // Password is excluded from the persisted JSON (FR-002, NFR-SEC-04).
+    // Password, key passphrase and key bytes are excluded from the persisted
+    // JSON (FR-002, FR-112, NFR-SEC-04). `tls` is present and contains only
+    // paths and flags.
     private enum CodingKeys: String, CodingKey {
         case id, name, host, port, connectTimeoutMs, requestTimeoutMs
-        case localAddress, acse, notes, colorTag, autoReconnect, isProduction
+        case localAddress, acse, notes, colorTag, autoReconnect, isProduction, tls
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        host = try container.decode(String.self, forKey: .host)
+        port = try container.decode(UInt16.self, forKey: .port)
+        connectTimeoutMs = try container.decode(UInt32.self, forKey: .connectTimeoutMs)
+        requestTimeoutMs = try container.decode(UInt32.self, forKey: .requestTimeoutMs)
+        localAddress = try container.decodeIfPresent(String.self, forKey: .localAddress)
+        acse = try container.decodeIfPresent(ACSEParameters.self, forKey: .acse)
+        notes = try container.decode(String.self, forKey: .notes)
+        colorTag = try container.decode(Int.self, forKey: .colorTag)
+        autoReconnect = try container.decode(Bool.self, forKey: .autoReconnect)
+        isProduction = try container.decode(Bool.self, forKey: .isProduction)
+        // Profiles written by v0.1 have no TLS object.
+        tls = try container.decodeIfPresent(TLSSettings.self, forKey: .tls) ?? .disabled
+        password = nil
+        tlsPrivateKeyPassphrase = nil
+        tlsPrivateKeyData = nil
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(host, forKey: .host)
+        try container.encode(port, forKey: .port)
+        try container.encode(connectTimeoutMs, forKey: .connectTimeoutMs)
+        try container.encode(requestTimeoutMs, forKey: .requestTimeoutMs)
+        try container.encodeIfPresent(localAddress, forKey: .localAddress)
+        try container.encodeIfPresent(acse, forKey: .acse)
+        try container.encode(notes, forKey: .notes)
+        try container.encode(colorTag, forKey: .colorTag)
+        try container.encode(autoReconnect, forKey: .autoReconnect)
+        try container.encode(isProduction, forKey: .isProduction)
+        try container.encode(tls, forKey: .tls)
     }
 }
 

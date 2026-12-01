@@ -103,6 +103,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     case clientError(code: Int32, name: String)
     /// The connection is closing or closed; the operation was not performed.
     case cancelled
+    /// TLS configuration or a security event surfaced as a failed call (FR-110, FR-111).
+    case tls(TLSSecurityEvent)
     /// A local file could not be created, written, or replaced (FR-061).
     case fileIO(String)
     /// Structural or schema findings from an SCL file (FR-092, FR-093, SAD §10).
@@ -128,6 +130,7 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case .control(let failure): "Operate failed — \(failure.description)"
         case .clientError(let code, let name): "\(name) (code \(code))"
         case .cancelled: "The operation was cancelled."
+        case .tls(let event): event.message
         case .fileIO(let message): "File error: \(message)"
         case .scl(let findings):
             "SCL: \(findings.count) finding\(findings.count == 1 ? "" : "s")"
@@ -169,6 +172,15 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case CIEC61850.IED_ERROR_SERVICE_NOT_IMPLEMENTED: .serviceNotSupported
         default: .clientError(code: Int32(error.rawValue), name: errorName(error))
         }
+    }
+
+    /// Maps one dataset-write access result. Success codes yield nil (FR-052).
+    public static func from(dataAccess error: MmsDataAccessError) -> IECError? {
+        if error == CIEC61850.DATA_ACCESS_ERROR_SUCCESS
+            || error == CIEC61850.DATA_ACCESS_ERROR_SUCCESS_NO_UPDATE {
+            return nil
+        }
+        return .dataAccess(MMSDataAccessError(code: Int32(error.rawValue)))
     }
 
     /// Raw libiec61850 name for logging (e.g. "IED_ERROR_ACCESS_DENIED").

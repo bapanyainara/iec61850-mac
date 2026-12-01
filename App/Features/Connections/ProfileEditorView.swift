@@ -56,6 +56,10 @@ enum ProfileColorTag: Int, CaseIterable, Identifiable {
 struct ProfileEditorView: View {
     @Binding var profile: ConnectionProfile
     @Binding var password: String
+    @Binding var tlsPassphrase: String
+    @Binding var importedTLSKey: Data?
+    @Binding var removeStoredTLSKey: Bool
+    var keychainKeyPresent: Bool
 
     @State private var acseDisclosed = false
 
@@ -139,6 +143,14 @@ struct ProfileEditorView: View {
                     sectionLabel("ACSE")
                 }
                 .accessibilityLabel("ACSE parameters")
+
+                TLSProfileSection(
+                    profile: $profile,
+                    passphrase: $tlsPassphrase,
+                    importedKey: $importedTLSKey,
+                    removeStoredKey: $removeStoredTLSKey,
+                    keychainKeyPresent: keychainKeyPresent
+                )
 
                 sectionCard("Notes") {
                     TextEditor(text: $profile.notes)

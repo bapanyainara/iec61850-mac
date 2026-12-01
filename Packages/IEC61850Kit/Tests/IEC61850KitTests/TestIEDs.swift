@@ -9,6 +9,15 @@ import Darwin
 import Foundation
 import IEC61850Kit
 
+public struct TLSMaterial: Sendable {
+    public var directory: URL
+    public var ca: URL
+    public var clientCertificate: URL
+    public var clientKey: URL
+    public var serverCertificate: URL
+    public var otherCertificate: URL
+}
+
 public struct Endpoint: Sendable {
     public var host: String
     public var port: UInt16
@@ -33,6 +42,36 @@ public enum TestIEDs {
     /// IED-AUTH (server_example_password_auth) endpoint.
     public static func auth() throws -> Endpoint {
         try endpoint(env: "KUJANG_IED_AUTH", default: "127.0.0.1:10104")
+    }
+
+    /// IED-TLS (tls_server_example). The example binds the default TLS port.
+    public static func tls() throws -> Endpoint {
+        try endpoint(env: "KUJANG_IED_TLS", default: "127.0.0.1:3782")
+    }
+
+    /// IED-TLS12 (kujang_tls_fixture_server), TLS 1.2 maximum.
+    public static func tls12() throws -> Endpoint {
+        try endpoint(env: "KUJANG_IED_TLS12", default: "127.0.0.1:13783")
+    }
+
+    /// Example certificates copied by run-test-ieds.sh into .deps/test-ieds/tls.
+    public static func tlsMaterial() -> TLSMaterial {
+        let directory: URL
+        if let override = ProcessInfo.processInfo.environment["KUJANG_TLS_DIR"] {
+            directory = URL(fileURLWithPath: override, isDirectory: true)
+        } else {
+            directory = examplesDirectory
+                .deletingLastPathComponent()
+                .appendingPathComponent("test-ieds/tls", isDirectory: true)
+        }
+        return TLSMaterial(
+            directory: directory,
+            ca: directory.appendingPathComponent("root_CA1.pem"),
+            clientCertificate: directory.appendingPathComponent("client_CA1_1.pem"),
+            clientKey: directory.appendingPathComponent("client_CA1_1.key"),
+            serverCertificate: directory.appendingPathComponent("server_CA1_1.pem"),
+            otherCertificate: directory.appendingPathComponent("client_CA1_2.pem")
+        )
     }
 
     /// Known passwords of the password-auth example (TC-CON-04).

@@ -62,6 +62,8 @@ public final class WatchEntry: Identifiable {
     public var lastError: String?
     public var isStale = false
     public var source: ValueSource = .poll
+    /// True when the latest successful poll came from a dataset read (FR-025).
+    public var polledAsDataSet = false
 
     public init(reference: String, functionalConstraint: FunctionalConstraint, name: String) {
         self.reference = reference
@@ -83,6 +85,14 @@ public final class SessionViewModel {
     public private(set) var browserRoots: [BrowserNode] = []
     public private(set) var watchEntries: [WatchEntry] = []
     public var isPolling = true
+    /// When set, attributes that share a dataset are read with one dataset
+    /// request per cycle (FR-025).
+    public var pollAsDataSet = false
+    /// Dataset references used by the current poll-as-dataset plan.
+    private var pollDataSetReferences: [String] = []
+    /// Association-specific datasets created in this session (`@Name`).
+    /// They do not appear in the server directory.
+    private var associationDataSetReferences: [String] = []
     /// Labels from a loaded SCL file (FR-096). Nil until the user chooses "Use for labels in session".
     public var sclLabels: SCLLabelIndex?
 
@@ -91,6 +101,7 @@ public final class SessionViewModel {
 
     private var stateTask: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?
+    private var tlsTask: Task<Void, Never>?
     private var serverName = "IED"
 
     public init(profile: ConnectionProfile, activity: ActivityLog) {
@@ -119,6 +130,25 @@ public final class SessionViewModel {
                 }
             }
         }
+        tlsTask?.cancel()
+        tlsTask = Task { [weak self] in
+            for await event in client.tlsEvents {
+                guard let self else { return }
+                let level: ActivityEntry.Level
+                switch event.severity {
+                case .info: level = .info
+                case .warning: level = .warning
+                case .alarm: level = .error
+                }
+                self.activity.record(level: level, service: "tls", message: event.message)
+            }
+        }
+        if profile.tls.enabled && !profile.tls.chainValidation {
+            activity.record(
+                level: .warning, service: "tls",
+                message: "Certificate chain validation is off"
+            )
+        }
 
         do {
             try await client.connect()
@@ -126,6 +156,9 @@ public final class SessionViewModel {
                 level: .success, service: "connect",
                 message: "connected to \(profile.endpointDescription)"
             )
+            if pollAsDataSet {
+                await refreshPollDataSets()
+            }
             await loadRoots()
         } catch let error as IECError {
             connectionError = error.description
@@ -143,6 +176,8 @@ public final class SessionViewModel {
         activity.record(level: .info, service: "disconnect", message: "releasing association")
         stateTask?.cancel()
         stateTask = nil
+        tlsTask?.cancel()
+        tlsTask = nil
         await client.release()
         self.client = nil
         state = .closed
@@ -385,11 +420,22 @@ public final class SessionViewModel {
         }
         guard !due.isEmpty else { return }
 
-        let results = await client.readBatch(due.map {
+        let dueEntries = due.map {
             ReadEntry(reference: $0.reference, fc: $0.functionalConstraint)
-        })
+        }
+        let results: [ReadResult]
+        let dataSetIndexes: Set<Int>
+        if pollAsDataSet, !pollDataSetReferences.isEmpty {
+            let cycle = await client.pollEntries(dueEntries, dataSetReferences: pollDataSetReferences)
+            results = cycle.results
+            dataSetIndexes = Set(cycle.dataSetEntryIndexes)
+        } else {
+            results = await client.readBatch(dueEntries)
+            dataSetIndexes = []
+        }
 
-        for (entry, result) in zip(due, results) {
+        for (offset, (entry, result)) in zip(due, results).enumerated() {
+            entry.polledAsDataSet = dataSetIndexes.contains(offset)
             if let error = result.error {
                 entry.lastError = error.description
             } else {
@@ -507,5 +553,49 @@ public extension SessionViewModel {
         return try await perform("dataset.directory", reference: reference) {
             try await client.dataSetDirectory(reference)
         }
+    }
+
+    func createDataSet(_ reference: String, members: [String]) async throws {
+        guard let client else { throw IECError.notConnected }
+        try await perform("dataset.create", reference: reference) {
+            try await client.createDataSet(reference, members: members)
+        }
+        if reference.hasPrefix("@") {
+            associationDataSetReferences.append(reference)
+        }
+        await refreshPollDataSets()
+    }
+
+    func deleteDataSet(_ reference: String) async throws {
+        guard let client else { throw IECError.notConnected }
+        try await perform("dataset.delete", reference: reference) {
+            try await client.deleteDataSet(reference)
+        }
+        associationDataSetReferences.removeAll { $0 == reference }
+        await refreshPollDataSets()
+    }
+
+    func writeDataSet(_ reference: String, values: [IECValue]) async throws -> [DataSetMemberResult] {
+        guard let client else { throw IECError.notConnected }
+        return try await perform("dataset.write", reference: reference) {
+            try await client.writeDataSet(reference, values: values)
+        }
+    }
+
+    /// Reloads the dataset references used by "Poll as dataset" (FR-025).
+    func refreshPollDataSets() async {
+        guard let client else {
+            pollDataSetReferences = associationDataSetReferences
+            return
+        }
+        let discovered = (try? await client.allDataSetReferences()) ?? []
+        var seen = Set<String>()
+        pollDataSetReferences = (discovered + associationDataSetReferences).filter { seen.insert($0).inserted }
+    }
+
+    func setPollAsDataSet(_ enabled: Bool) {
+        pollAsDataSet = enabled
+        guard enabled else { return }
+        Task { await refreshPollDataSets() }
     }
 }

@@ -97,13 +97,15 @@ open .deps/DerivedData/Build/Products/Debug/"Kujang IEC 61850.app"
 
 `./scripts/bootstrap.sh` downloads pinned build tools (ninja, XcodeGen) into
 `.deps/tools` when they are missing, so only CMake and Xcode are required.
-Optional TLS: `./scripts/bootstrap.sh --with-tls` fetches mbedTLS 3.6
-(SHA-256 pinned in `Vendor/mbedtls.lock`).
+`scripts/build-libiec61850.sh` (run by bootstrap) fetches mbedTLS 3.6 and
+links it into the XCFramework, so TLS is available in the app. The SHA-256
+is pinned in `Vendor/mbedtls.lock`. `KJ_MBEDTLS=2.28` selects the 2.28 line
+instead.
 
 Run the tests (they start libiec61850's example servers on localhost as test IEDs):
 
 ```bash
-./scripts/run-test-ieds.sh start   # IED-BASIC :10102, IED-CTRL :10103, IED-AUTH :10104
+./scripts/run-test-ieds.sh start   # IED-BASIC :10102, IED-CTRL :10103, IED-AUTH :10104, IED-TLS :3782
 swift test --package-path Packages/IEC61850Kit
 ./scripts/run-test-ieds.sh stop
 ```
