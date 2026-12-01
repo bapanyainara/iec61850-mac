@@ -11,6 +11,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 The Kujang IEC 61850 contributors
+# A push to an open pull request starts this workflow.
+# macOS jobs left queued for about 15 minutes are cancelled before they start.
 
 name: CI
 
@@ -54,7 +56,9 @@ jobs:
           ./scripts/run-test-ieds.sh start 2>&1 | tee .deps/test-ieds/start.log
 
       - name: IEC61850Kit unit + integration tests
-        run: swift test --package-path Packages/IEC61850Kit
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/IEC61850Kit 2>&1 | tee .deps/kit-test.log
 
       - name: Stop test IEDs
         if: always()
@@ -107,6 +111,12 @@ jobs:
             tail -40 .deps/test-ieds/tls.log 2>/dev/null || echo "(no log)"
             echo "--- tls12.log ---"
             tail -40 .deps/test-ieds/tls12.log 2>/dev/null || echo "(no log)"
+            echo "--- files.log ---"
+            tail -40 .deps/test-ieds/files.log 2>/dev/null || echo "(no log)"
+            echo "--- logging.log ---"
+            tail -40 .deps/test-ieds/logging.log 2>/dev/null || echo "(no log)"
+            echo "--- kit-test.log ---"
+            grep -E "error:|failed|Expectation|✘|Test run|passed" .deps/kit-test.log 2>/dev/null | tail -50 || echo "(no kit test log)"
             echo "--- app-build.log ---"
             grep -E "error:|warning:|BUILD" .deps/app-build.log 2>/dev/null | tail -40 || echo "(no build log)"
             echo "--- app-test.log ---"

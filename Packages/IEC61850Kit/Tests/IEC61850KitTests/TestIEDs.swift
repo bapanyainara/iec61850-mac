@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
 
+import Darwin
 import Foundation
 import IEC61850Kit
 
@@ -221,4 +222,99 @@ public func withBasicServer<T>(_ body: () async throws -> T) async throws -> T {
     await basicServerLock.acquire()
     defer { Task { await basicServerLock.release() } }
     return try await body()
+}
+
+/// A libiec61850 example server started for one test, on its own loopback port.
+public final class EphemeralServer: @unchecked Sendable {
+    public let process: Process
+    public let endpoint: Endpoint
+    public let workingDirectory: URL
+    public let logFile: URL
+    /// Kept open so closing our side does not deliver SIGHUP/SIGPIPE to the server.
+    let output: FileHandle
+
+    init(process: Process, endpoint: Endpoint, workingDirectory: URL, logFile: URL, output: FileHandle) {
+        self.process = process
+        self.endpoint = endpoint
+        self.workingDirectory = workingDirectory
+        self.logFile = logFile
+        self.output = output
+    }
+
+    public func stop() {
+        if process.isRunning {
+            process.terminate()
+            process.waitUntilExit()
+        }
+        try? output.close()
+    }
+
+    public var logText: String {
+        (try? String(contentsOf: logFile, encoding: .utf8)) ?? ""
+    }
+}
+
+public extension TestIEDs {
+    /// Starts one example server with `workingDirectory` as its current directory.
+    /// `server_example_files` reads `./vmd-filestore/`; `server_example_logging`
+    /// creates `log_status.db` in that directory.
+    static func startEphemeral(binary: String, workingDirectory: URL) async throws -> EphemeralServer {
+        let port = try freePort()
+        let binaryURL = exampleBinaryURL(binary)
+        guard FileManager.default.isExecutableFile(atPath: binaryURL.path) else {
+            throw TestFailure("example server not built: \(binaryURL.path) — run ./scripts/bootstrap.sh")
+        }
+        try FileManager.default.createDirectory(at: workingDirectory, withIntermediateDirectories: true)
+        let logFile = workingDirectory.appendingPathComponent("server.log")
+        FileManager.default.createFile(atPath: logFile.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: logFile)
+        let process = Process()
+        process.executableURL = binaryURL
+        process.arguments = [String(port)]
+        process.currentDirectoryURL = workingDirectory
+        process.standardOutput = handle
+        process.standardError = handle
+        try process.run()
+        let server = EphemeralServer(
+            process: process,
+            endpoint: Endpoint(host: "127.0.0.1", port: port),
+            workingDirectory: workingDirectory,
+            logFile: logFile,
+            output: handle
+        )
+        let deadline = ContinuousClock.now + .seconds(5)
+        while ContinuousClock.now < deadline {
+            if !process.isRunning {
+                throw TestFailure("\(binary) exited early:\n\(server.logText)")
+            }
+            if isAccepting(server.endpoint) { return server }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        server.stop()
+        throw TestFailure("\(binary) did not accept connections:\n\(server.logText)")
+    }
+
+    static func makeTemporaryDirectory(_ prefix: String) throws -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(prefix)-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private static func isAccepting(_ endpoint: Endpoint) -> Bool {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = endpoint.port.bigEndian
+        address.sin_addr.s_addr = inet_addr(endpoint.host)
+        let result = withUnsafePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        return result == 0
+    }
 }

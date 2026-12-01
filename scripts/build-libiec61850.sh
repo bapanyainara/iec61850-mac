@@ -126,6 +126,32 @@ install_mbedtls() {
 
 ensure_mbedtls
 
+# server_example_logging is compiled only when the SQLite amalgamation is
+# present (examples/server_example_logging/CMakeLists.txt). Upstream does not
+# vendor those files. Fetch the public-domain amalgamation so IED-LOG exists
+# for tests. It is not linked into the app.
+SQLITE_AMALGAMATION="3460100"
+SQLITE_SHA256="77823cb110929c2bcb0f5d48e4833b5c59a8a6e40cdea3936b99e199dbbe5784"
+SQLITE_URL="https://www.sqlite.org/2024/sqlite-amalgamation-${SQLITE_AMALGAMATION}.zip"
+SQLITE_DEST="$SUBMODULE/third_party/sqlite"
+if [ ! -f "$SQLITE_DEST/sqlite3.c" ] || [ ! -f "$SQLITE_DEST/sqlite3.h" ]; then
+    log "fetching SQLite amalgamation $SQLITE_AMALGAMATION for server_example_logging"
+    mkdir -p "$DEPS/sqlite-src/unpack"
+    SQLITE_ZIP="$DEPS/sqlite-src/sqlite-amalgamation-${SQLITE_AMALGAMATION}.zip"
+    if [ ! -f "$SQLITE_ZIP" ]; then
+        curl -fsSL -o "$SQLITE_ZIP" "$SQLITE_URL"
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+        echo "$SQLITE_SHA256  $SQLITE_ZIP" | sha256sum -c -
+    else
+        echo "$SQLITE_SHA256  $SQLITE_ZIP" | shasum -a 256 -c -
+    fi
+    unzip -q -o "$SQLITE_ZIP" -d "$DEPS/sqlite-src/unpack"
+    mkdir -p "$SQLITE_DEST"
+    cp "$DEPS/sqlite-src/unpack/sqlite-amalgamation-${SQLITE_AMALGAMATION}/sqlite3.c" "$SQLITE_DEST/sqlite3.c"
+    cp "$DEPS/sqlite-src/unpack/sqlite-amalgamation-${SQLITE_AMALGAMATION}/sqlite3.h" "$SQLITE_DEST/sqlite3.h"
+fi
+
 # --- configure + build ---------------------------------------------------
 mkdir -p "$DEPS"
 

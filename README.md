@@ -48,7 +48,7 @@ Most IEC 61850 engineering tools run only on Windows. **Kujang IEC 61850** bring
 | 📄 | **CSV export** & activity log | v0.1 |
 | 🧾 | **SCL viewer** — ICD/CID/IID/SCD/SSD, validation, Communication section | v0.2 |
 | 🧪 | **IED simulator** — run a libiec61850 server generated from your SCL file | future |
-| 📁 | **File & log services** — COMTRADE download, log queries | v0.2 |
+| 📁 | **File & log services** — browse, get, set, delete, rename; LCB and log query | v0.2 |
 | 🔐 | **TLS** (IEC 62351 via mbedTLS) | v0.2 |
 | ⚡ | **GOOSE monitor** (v0.2) & **publisher** (v1.0) | v0.2 / v1.0 |
 | 📈 | **Sampled Values 9-2LE scope** | v1.0 |

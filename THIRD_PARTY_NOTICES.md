@@ -15,6 +15,14 @@ This application links the following third-party components.
 - Used unmodified, as a git submodule. Kujang IEC 61850 is an independent
   project and is not affiliated with or endorsed by MZ Automation GmbH.
 
+## SQLite amalgamation (test IED only, not linked into the app)
+
+- https://www.sqlite.org/ · public domain
+- `scripts/build-libiec61850.sh` fetches amalgamation 3.46.1
+  (`sqlite-amalgamation-3460100`, SHA-256 pinned in that script) so
+  libiec61850's `server_example_logging` can be built as a loopback test IED.
+  The application does not link SQLite.
+
 ## mbedTLS
 
 - Copyright (c) The Mbed TLS Contributors

@@ -3,6 +3,7 @@
 #
 # Usage:
 #   ./scripts/run-test-ieds.sh start   # IED-BASIC :10102, IED-CTRL :10103, IED-AUTH :10104
+#                                    # IED-FILES :10105, IED-LOG :10106
 #                                    # IED-TLS :3782, IED-TLS12 :13783 (when built)
 #   ./scripts/run-test-ieds.sh stop
 #   ./scripts/run-test-ieds.sh status
@@ -24,6 +25,10 @@ ENV_FILE="$RUN_DIR/env.sh"
 BASIC_PORT="${KUJANG_IED_BASIC_PORT:-10102}"
 CTRL_PORT="${KUJANG_IED_CTRL_PORT:-10103}"
 AUTH_PORT="${KUJANG_IED_AUTH_PORT:-10104}"
+# 10104 is IED-AUTH. File and log examples use the next free loopback ports
+# (TEST-PLAN lists 10104 for files as an illustration of the binary, not a reservation).
+FILES_PORT="${KUJANG_IED_FILES_PORT:-10105}"
+LOG_PORT="${KUJANG_IED_LOG_PORT:-10106}"
 TLS_PORT="${KUJANG_IED_TLS_PORT:-3782}"
 TLS12_PORT="${KUJANG_IED_TLS12_PORT:-13783}"
 
@@ -118,6 +123,14 @@ start_in_directory() {
     fi
 }
 
+# server_example_files serves ./vmd-filestore/ and server_example_logging
+# creates log_status.db, both relative to the process working directory.
+start_in_dir() {
+    local name="$1" binary="$2" port="$3" workdir="$4"
+    mkdir -p "$workdir"
+    start_in_directory "$name" "$binary" "$workdir" "$port"
+}
+
 stop_one() {
     local name="$1"
     if [ -f "$RUN_DIR/$name.pid" ]; then
@@ -144,6 +157,13 @@ case "${1:-}" in
         start_one "basic" "server_example_basic_io" "$BASIC_PORT"
         start_one "control" "server_example_control" "$CTRL_PORT"
         start_one "auth" "server_example_password_auth" "$AUTH_PORT"
+        mkdir -p "$RUN_DIR/files/vmd-filestore"
+        if [ ! -f "$RUN_DIR/files/vmd-filestore/readme.txt" ]; then
+            printf 'kujang-file-service\n' >"$RUN_DIR/files/vmd-filestore/readme.txt"
+        fi
+        start_in_dir "files" "server_example_files" "$FILES_PORT" "$RUN_DIR/files"
+        mkdir -p "$RUN_DIR/logging"
+        start_in_dir "logging" "server_example_logging" "$LOG_PORT" "$RUN_DIR/logging"
         prepare_tls_material
         if [ -x "$EXAMPLES/tls_server_example" ]; then
             start_in_directory "tls" "tls_server_example" "$RUN_DIR/tls"
@@ -163,6 +183,9 @@ case "${1:-}" in
 export KUJANG_IED_BASIC="127.0.0.1:$BASIC_PORT"
 export KUJANG_IED_CTRL="127.0.0.1:$CTRL_PORT"
 export KUJANG_IED_AUTH="127.0.0.1:$AUTH_PORT"
+export KUJANG_IED_FILES="127.0.0.1:$FILES_PORT"
+export KUJANG_IED_LOG="127.0.0.1:$LOG_PORT"
+export KUJANG_IED_FILES_STORE="$RUN_DIR/files/vmd-filestore"
 export KUJANG_IED_AUTH_USER1="user1@testpw"
 export KUJANG_IED_AUTH_USER2="user2@testpw"
 export KUJANG_IED_TLS="127.0.0.1:$TLS_PORT"
@@ -173,6 +196,8 @@ EOF
         log "  IED-BASIC  127.0.0.1:$BASIC_PORT  (log: $RUN_DIR/basic.log)"
         log "  IED-CTRL   127.0.0.1:$CTRL_PORT  (log: $RUN_DIR/control.log)"
         log "  IED-AUTH   127.0.0.1:$AUTH_PORT  (log: $RUN_DIR/auth.log)"
+        log "  IED-FILES  127.0.0.1:$FILES_PORT  (log: $RUN_DIR/files.log)"
+        log "  IED-LOG    127.0.0.1:$LOG_PORT  (log: $RUN_DIR/logging.log)"
         log "  IED-TLS    127.0.0.1:$TLS_PORT  (log: $RUN_DIR/tls.log)"
         log "  IED-TLS12  127.0.0.1:$TLS12_PORT  (log: $RUN_DIR/tls12.log)"
         ;;
@@ -180,11 +205,13 @@ EOF
         stop_one "basic"
         stop_one "control"
         stop_one "auth"
+        stop_one "files"
+        stop_one "logging"
         stop_one "tls"
         stop_one "tls12"
         ;;
     status)
-        for name in basic control auth tls tls12; do
+        for name in basic control auth files logging tls tls12; do
             if [ -f "$RUN_DIR/$name.pid" ] && kill -0 "$(cat "$RUN_DIR/$name.pid")" 2>/dev/null; then
                 echo "$name: running (pid $(cat "$RUN_DIR/$name.pid"))"
             else

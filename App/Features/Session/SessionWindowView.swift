@@ -19,6 +19,7 @@ struct SessionWindowView: View {
     @State private var showInspector = true
     @State private var tab: SessionTab = .browser
     @State private var writeTarget: BrowserNode?
+    @State private var logExportTick = 0
     @FocusState private var searchFocused: Bool
 
     private enum SessionTab: String, CaseIterable, Identifiable {
@@ -26,6 +27,8 @@ struct SessionWindowView: View {
         case watch = "Watch"
         case reports = "Reports"
         case dataSets = "Datasets"
+        case files = "Files"
+        case logs = "Logs"
         var id: String { rawValue }
     }
 
@@ -70,6 +73,10 @@ struct SessionWindowView: View {
                     }
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .kujangExportLogCSV)) { _ in
+            tab = .logs
+            logExportTick += 1
         }
     }
 
@@ -134,10 +141,12 @@ struct SessionWindowView: View {
                 Text("Watch").tag(SessionTab.watch)
                 Text("Reports").tag(SessionTab.reports)
                 Text("Datasets").tag(SessionTab.dataSets)
+                Text("Files").tag(SessionTab.files)
+                Text("Logs").tag(SessionTab.logs)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 300)
+            .frame(width: 520)
             .accessibilityLabel("Content tab")
 
             Button {
@@ -251,6 +260,10 @@ struct SessionWindowView: View {
             ReportsView(session: session)
         case .dataSets:
             DatasetsView(session: session)
+        case .files:
+            FilesView(session: session)
+        case .logs:
+            LogsView(session: session, exportTick: logExportTick)
         }
     }
 

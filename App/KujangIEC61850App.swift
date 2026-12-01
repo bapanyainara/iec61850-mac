@@ -163,6 +163,9 @@ struct KujangIEC61850App: App {
                 Button("Export Activity Log CSV…") {
                     NotificationCenter.default.post(name: .kujangExportActivityCSV, object: nil)
                 }
+                Button("Export Log Query CSV…") {
+                    NotificationCenter.default.post(name: .kujangExportLogCSV, object: nil)
+                }
             }
             CommandGroup(after: .help) {
                 Button("Glossary") {
@@ -199,6 +202,7 @@ struct KujangIEC61850App: App {
 extension Notification.Name {
     static let kujangExportWatchCSV = Notification.Name("org.kujang.iec61850.export.watch")
     static let kujangExportActivityCSV = Notification.Name("org.kujang.iec61850.export.activity")
+    static let kujangExportLogCSV = Notification.Name("org.kujang.iec61850.export.log")
     static let kujangOpenGooseMonitor = Notification.Name("org.kujang.iec61850.window.goose")
 }
 
