@@ -141,11 +141,11 @@ public enum DatasetPollPlanner {
     }
 }
 
-enum DataSetReferenceRules {
+public enum DataSetReferenceRules {
     /// Persistent references are `LD/LN.Name` (the name libiec61850 accepts;
     /// the MMS form is `LD/LN$Name`). Association-specific references are
     /// `@Name` (FR-053). Returns a human-readable problem, or nil.
-    static func validate(_ reference: String) -> String? {
+    public static func validate(_ reference: String) -> String? {
         if reference.hasPrefix("@") {
             let name = String(reference.dropFirst())
             if name.isEmpty || name.contains(where: { "/.$[]".contains($0) }) {

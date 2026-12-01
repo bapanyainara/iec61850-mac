@@ -135,7 +135,7 @@ struct TLSIntegrationTests {
         let events = await collector.value
         #expect(!events.isEmpty, "a successful TLS connect must yield at least one event")
         for event in events {
-            #expect(!event.message.contains(keySnippet), event.message)
+            #expect(!event.message.contains(keySnippet))
             #expect(!event.message.contains("PRIVATE KEY"))
             #expect(!event.message.contains("BEGIN "))
         }
