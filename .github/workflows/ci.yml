@@ -9,6 +9,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 The Kujang IEC 61850 contributors
+# A push to an open pull request starts this workflow.
 
 name: CI
 
