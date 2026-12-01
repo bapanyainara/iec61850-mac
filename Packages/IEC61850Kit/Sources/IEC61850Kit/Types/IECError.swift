@@ -105,6 +105,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     case cancelled
     /// A local file could not be created, written, or replaced (FR-061).
     case fileIO(String)
+    /// Structural or schema findings from an SCL file (FR-092, FR-093, SAD §10).
+    case scl([SCLFinding])
 
     public var description: String {
         switch self {
@@ -127,6 +129,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case .clientError(let code, let name): "\(name) (code \(code))"
         case .cancelled: "The operation was cancelled."
         case .fileIO(let message): "File error: \(message)"
+        case .scl(let findings):
+            "SCL: \(findings.count) finding\(findings.count == 1 ? "" : "s")"
         }
     }
 

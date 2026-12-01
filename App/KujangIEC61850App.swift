@@ -27,6 +27,9 @@ public final class AppModel {
     public let profileStore = ProfileStore()
     public let activity = ActivityLog()
     public var activeSession: SessionViewModel?
+    /// SCL labels applied to the live browser (FR-096). Kept so the next session inherits them.
+    public var sclLabelIndex: SCLLabelIndex?
+    public var sclLabelSource: String?
     public var appearance: Appearance = .system
     public var showWelcome = true
 
@@ -34,10 +37,24 @@ public final class AppModel {
 
     public func connect(profile: ConnectionProfile) async {
         let session = SessionViewModel(profile: profile, activity: activity)
+        session.sclLabels = sclLabelIndex
         activeSession = session
         showWelcome = false
         await session.connect()
         session.startPolling()
+    }
+
+    /// Arms CDC / description / dU / enumeration labels from this file (FR-096).
+    public func useSCLLabels(_ document: SCLDocument) {
+        let index = SCLLabelIndex(document: document, sourceName: document.displayName)
+        sclLabelIndex = index
+        sclLabelSource = document.displayName
+        activeSession?.sclLabels = index
+        activity.record(
+            level: .info,
+            service: "scl.labels",
+            message: "Using \(document.displayName) for CDC, description and enumeration labels"
+        )
     }
 
     public func disconnectCurrent() async {
@@ -56,8 +73,30 @@ public final class AppModel {
     }
 }
 
+final class KujangAppDelegate: NSObject, NSApplicationDelegate {
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let scl = urls.filter { SCLFileKind(url: $0) != nil }
+        guard !scl.isEmpty else { return }
+        Task { @MainActor in
+            SCLLaunchQueue.pending.append(contentsOf: scl)
+            NotificationCenter.default.post(name: .kujangOpenSCLFiles, object: scl)
+        }
+    }
+
+    func application(_ sender: NSApplication, openFile filename: String) -> Bool {
+        let url = URL(fileURLWithPath: filename)
+        guard SCLFileKind(url: url) != nil else { return false }
+        Task { @MainActor in
+            SCLLaunchQueue.pending.append(url)
+            NotificationCenter.default.post(name: .kujangOpenSCLFiles, object: [url])
+        }
+        return true
+    }
+}
+
 @main
 struct KujangIEC61850App: App {
+    @NSApplicationDelegateAdaptor(KujangAppDelegate.self) private var appDelegate
     @State private var appModel = AppModel()
 
     var body: some Scene {
@@ -67,12 +106,39 @@ struct KujangIEC61850App: App {
                 .preferredColorScheme(appModel.effectiveColorScheme)
                 .frame(minWidth: 1100, minHeight: 700)
         }
+        WindowGroup(id: "scl-file", for: URL.self) { $url in
+            if let url {
+                SCLFileWindow(url: url)
+                    .environment(appModel)
+                    .preferredColorScheme(appModel.effectiveColorScheme)
+            }
+        }
+        .defaultSize(width: 1100, height: 720)
+        Window("Glossary", id: "glossary") {
+            GlossaryView()
+                .environment(appModel)
+                .preferredColorScheme(appModel.effectiveColorScheme)
+        }
+        .defaultSize(width: 840, height: 560)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Connection…") {
                     appModel.showWelcome = true
                 }
                 .keyboardShortcut("n", modifiers: .command)
+                Button("Open SCL File…") {
+                    NotificationCenter.default.post(name: .kujangOpenSCLPanel, object: nil)
+                }
+                .keyboardShortcut("o", modifiers: .command)
+                .accessibilityLabel("Open SCL File")
+                Menu("Open Sample SCL") {
+                    ForEach(SCLFileActions.sampleFiles(), id: \.path) { url in
+                        Button(url.lastPathComponent) {
+                            SCLLaunchQueue.pending.append(url)
+                            NotificationCenter.default.post(name: .kujangOpenSCLFiles, object: [url])
+                        }
+                    }
+                }
             }
             CommandMenu("Connection") {
                 Button("Connect") { Task { await appModel.activeSession?.connect() } }
@@ -92,6 +158,12 @@ struct KujangIEC61850App: App {
                 Button("Export Log Query CSV…") {
                     NotificationCenter.default.post(name: .kujangExportLogCSV, object: nil)
                 }
+            }
+            CommandGroup(after: .help) {
+                Button("Glossary") {
+                    NotificationCenter.default.post(name: .kujangShowGlossary, object: nil)
+                }
+                .accessibilityLabel("Glossary")
             }
             CommandGroup(replacing: .appInfo) {
                 Button("About Kujang IEC 61850") {

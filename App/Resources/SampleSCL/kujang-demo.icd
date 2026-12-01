@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+  Original demonstration SCL for Kujang IEC 61850. Fictional bay
+  "DemoSub". Not copied from a vendor or from libiec61850.
+-->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="B">
+  <Header id="KujangDemoICD" version="1" revision="A" toolID="Kujang" nameStructure="IEDName"/>
+  <IED name="DemoBayCtrl" desc="Demonstration bay controller" type="Demo" manufacturer="Kujang" configVersion="0.2">
+    <Services>
+      <DynAssociation/>
+      <GetDirectory/>
+      <ReadWrite/>
+      <GetCBValues/>
+    </Services>
+    <AccessPoint name="AP1">
+      <Server>
+        <Authentication/>
+        <LDevice inst="CTRL" desc="Bay control">
+          <LN0 lnClass="LLN0" inst="" lnType="LLN0_Kujang">
+            <DataSet name="Positions" desc="Breaker position">
+              <FCDA ldInst="CTRL" prefix="" lnClass="XCBR" lnInst="1" doName="Pos" daName="stVal" fc="ST"/>
+            </DataSet>
+            <ReportControl name="PosRpt" datSet="Positions" rptID="PosRpt" confRev="1" buffered="false" intgPd="5000">
+              <TrgOps dchg="true" qchg="true" dupd="false" period="true" gi="true"/>
+              <OptFields seqNum="true" timeStamp="true" dataSet="true" reasonCode="true" dataRef="true" entryID="false" configRef="true" bufOvfl="true"/>
+              <RptEnabled max="1"/>
+            </ReportControl>
+            
+            <DOI name="Mod">
+              <DAI name="ctlModel"><Val>status-only</Val></DAI>
+            </DOI>
+          </LN0>
+          <LN prefix="" lnClass="LPHD" inst="1" lnType="LPHD_Kujang"/>
+          <LN prefix="" lnClass="XCBR" inst="1" lnType="XCBR_Kujang" desc="Bay 1 circuit breaker">
+            <DOI name="Pos" desc="Breaker position">
+              <DAI name="dU"><Val>Circuit breaker position</Val></DAI>
+              <DAI name="ctlModel"><Val>sbo-with-enhanced-security</Val></DAI>
+              
+            </DOI>
+          </LN>
+          <LN prefix="" lnClass="CSWI" inst="1" lnType="CSWI_Kujang"/>
+          <LN prefix="" lnClass="GGIO" inst="1" lnType="GGIO_Kujang">
+            <DOI name="Ind1">
+              <DAI name="dU"><Val>Bay 1 gas pressure alarm</Val></DAI>
+            </DOI>
+          </LN>
+        </LDevice>
+      </Server>
+    </AccessPoint>
+  </IED>
+  <DataTypeTemplates>
+    <LNodeType id="LLN0_Kujang" lnClass="LLN0">
+      <DO name="Mod" type="INC_Mod"/>
+      <DO name="Beh" type="INS_Beh"/>
+      <DO name="Health" type="INS_Beh"/>
+      <DO name="NamPlt" type="LPL_NamPlt"/>
+    </LNodeType>
+    <LNodeType id="LPHD_Kujang" lnClass="LPHD">
+      <DO name="PhyNam" type="DPL_Phy"/>
+      <DO name="PhyHealth" type="INS_Beh"/>
+      <DO name="Proxy" type="SPS_Ind"/>
+    </LNodeType>
+    <LNodeType id="XCBR_Kujang" lnClass="XCBR" desc="Circuit breaker">
+      <DO name="Beh" type="INS_Beh"/>
+      <DO name="Pos" type="DPC_Pos"/>
+      <DO name="Loc" type="SPS_Ind"/>
+    </LNodeType>
+    <LNodeType id="CSWI_Kujang" lnClass="CSWI">
+      <DO name="Pos" type="DPC_Pos"/>
+    </LNodeType>
+    <LNodeType id="GGIO_Kujang" lnClass="GGIO">
+      <DO name="Ind1" type="SPS_Ind"/>
+    </LNodeType>
+    <LNodeType id="MMXU_Kujang" lnClass="MMXU" desc="Measurement">
+      <DO name="TotW" type="MV_W"/>
+      <DO name="PhV" type="WYE_PhV"/>
+    </LNodeType>
+    <LNodeType id="TCTR_Kujang" lnClass="TCTR">
+      <DO name="Amp" type="SAV_Amp"/>
+    </LNodeType>
+    <DOType id="INS_Beh" cdc="INS">
+      <DA name="stVal" bType="INT32" fc="ST" dchg="true"/>
+      <DA name="q" bType="Quality" fc="ST" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="ST"/>
+    </DOType>
+    <DOType id="INC_Mod" cdc="INC">
+      <DA name="stVal" bType="INT32" fc="ST" dchg="true"/>
+      <DA name="q" bType="Quality" fc="ST" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="ST"/>
+      <DA name="ctlModel" bType="Enum" type="CtlModels" fc="CF"/>
+    </DOType>
+    <DOType id="SPS_Ind" cdc="SPS">
+      <DA name="stVal" bType="BOOLEAN" fc="ST" dchg="true"/>
+      <DA name="q" bType="Quality" fc="ST" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="ST"/>
+      <DA name="dU" bType="VisString255" fc="DC"/>
+    </DOType>
+    <DOType id="DPC_Pos" cdc="DPC">
+      <DA name="stVal" bType="Dbpos" fc="ST" dchg="true"/>
+      <DA name="q" bType="Quality" fc="ST" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="ST"/>
+      <DA name="ctlModel" bType="Enum" type="CtlModels" fc="CF"/>
+      <DA name="dU" bType="VisString255" fc="DC"/>
+    </DOType>
+    <DOType id="LPL_NamPlt" cdc="LPL">
+      <DA name="vendor" bType="VisString255" fc="DC"/>
+      <DA name="swRev" bType="VisString255" fc="DC"/>
+      <DA name="d" bType="VisString255" fc="DC"/>
+      <DA name="configRev" bType="VisString255" fc="DC"/>
+      <DA name="ldNs" bType="VisString255" fc="EX"/>
+    </DOType>
+    <DOType id="DPL_Phy" cdc="DPL">
+      <DA name="vendor" bType="VisString255" fc="DC"/>
+    </DOType>
+    <DOType id="MV_W" cdc="MV">
+      <DA name="mag" bType="Struct" type="AnalogueValue" fc="MX" dchg="true"/>
+      <DA name="q" bType="Quality" fc="MX" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="MX"/>
+      <DA name="dU" bType="VisString255" fc="DC"/>
+    </DOType>
+    <DOType id="CMV_Ph" cdc="CMV">
+      <DA name="cVal" bType="Struct" type="Vector" fc="MX" dchg="true"/>
+      <DA name="q" bType="Quality" fc="MX" qchg="true"/>
+      <DA name="t" bType="Timestamp" fc="MX"/>
+    </DOType>
+    <DOType id="WYE_PhV" cdc="WYE">
+      <SDO name="phsA" type="CMV_Ph"/>
+      <SDO name="phsB" type="CMV_Ph"/>
+      <SDO name="phsC" type="CMV_Ph"/>
+    </DOType>
+    <DOType id="SAV_Amp" cdc="SAV">
+      <DA name="instMag" bType="Struct" type="AnalogueValue" fc="MX"/>
+      <DA name="q" bType="Quality" fc="MX" qchg="true"/>
+    </DOType>
+    <DAType id="AnalogueValue">
+      <BDA name="f" bType="FLOAT32"/>
+    </DAType>
+    <DAType id="Vector">
+      <BDA name="mag" bType="Struct" type="AnalogueValue"/>
+    </DAType>
+    <EnumType id="CtlModels">
+      <EnumVal ord="0">status-only</EnumVal>
+      <EnumVal ord="1">direct-with-normal-security</EnumVal>
+      <EnumVal ord="2">sbo-with-normal-security</EnumVal>
+      <EnumVal ord="3">direct-with-enhanced-security</EnumVal>
+      <EnumVal ord="4">sbo-with-enhanced-security</EnumVal>
+    </EnumType>
+  </DataTypeTemplates>
+</SCL>
