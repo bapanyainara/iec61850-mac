@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
 
+import Foundation
 import Testing
 import IEC61850Kit
 
