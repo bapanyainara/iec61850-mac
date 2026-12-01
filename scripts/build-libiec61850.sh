@@ -179,7 +179,13 @@ else
 fi
 log "merged archives -> $MERGED_LIB"
 if [ "${KJ_MBEDTLS:-3.6}" != "off" ]; then
-    if ! nm "$MERGED_LIB" | grep -q "TLSConfiguration_create"; then
+    # grep -q exits at the first hit. On this fat archive that closes nm's
+    # pipe early, and pipefail then reports a failure even though the symbol
+    # is present. Read one match with the pipeline allowed to be signaled.
+    set +o pipefail
+    tls_symbol="$(nm "$MERGED_LIB" 2>/dev/null | grep -m 1 "TLSConfiguration_create" || true)"
+    set -o pipefail
+    if [ -z "$tls_symbol" ]; then
         fail "mbedTLS was not compiled into the library (TLSConfiguration_create missing)"
     fi
     log "TLS symbols present (mbedTLS ${KJ_MBEDTLS:-3.6})"
