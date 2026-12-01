@@ -24,6 +24,7 @@ open class IECCallbackBox {
     open func reportReceived(_ report: OpaquePointer?) {}
     open func commandTerminationReceived(_ control: OpaquePointer?) {}
     open func genericServiceCompleted(invokeId: UInt32, error: IedClientError) {}
+    open func tlsEvent(level: TLSEventLevel, code: Int32, message: String) {}
 }
 
 // MARK: - Connection state changed
@@ -102,3 +103,23 @@ public func kujangGenericService(
 
 /// C function-pointer type for the generic service handler.
 public let kujangGenericServiceHandler: IedConnection_GenericServiceHandler = kujangGenericService
+
+// MARK: - TLS security event (FR-111)
+
+@_cdecl("kujang_tls_event")
+public func kujangTLSEvent(
+    _ parameter: UnsafeMutableRawPointer?,
+    _ eventLevel: TLSEventLevel,
+    _ eventCode: Int32,
+    _ message: UnsafePointer<CChar>?,
+    _ connection: OpaquePointer?
+) {
+    _ = connection
+    guard let parameter else { return }
+    let text = message.map { String(cString: $0) } ?? ""
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .tlsEvent(level: eventLevel, code: eventCode, message: text)
+}
+
+/// C function-pointer type for TLSConfiguration_setEventHandler.
+public let kujangTLSEventHandler: TLSConfiguration_EventHandler = kujangTLSEvent

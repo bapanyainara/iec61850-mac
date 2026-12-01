@@ -131,6 +131,58 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertTrue(reloaded.profiles.isEmpty)
     }
 
+    // MARK: - TLS secrets stay in the Keychain (FR-112, NFR-SEC-04)
+
+    func testTLSSecretsStayOutOfExportAndAreRemovedOnDelete() throws {
+        let store = try makeStore()
+        var profile = ConnectionProfile(
+            name: "TLS bay",
+            host: "10.0.0.8",
+            port: 3782,
+            tls: TLSSettings(
+                enabled: true,
+                ownCertificatePath: "/certs/client.pem",
+                privateKeyInKeychain: true,
+                caCertificatePaths: ["/certs/ca.pem"],
+                chainValidation: false,
+                minimumVersion: .tls12,
+                maximumVersion: .tls13
+            )
+        )
+        let passphrase = "phrase-marker-441"
+        let key = Data("BEGIN PRIVATE KEY marker-441".utf8)
+        profile.tlsPrivateKeyPassphrase = passphrase
+        profile.tlsPrivateKeyData = key
+        store.add(profile)
+        store.setTLSPassphrase(passphrase, for: profile.id)
+        store.setTLSPrivateKey(key, for: profile.id)
+
+        let exportURL = try XCTUnwrap(tempDirectory).appendingPathComponent("tls-export.json")
+        try store.exportAll(to: exportURL)
+        let json = try String(contentsOf: exportURL, encoding: .utf8)
+        XCTAssertFalse(json.contains(passphrase))
+        XCTAssertFalse(json.contains("marker-441"))
+        XCTAssertFalse(json.contains("PRIVATE KEY"))
+        XCTAssertTrue(json.contains("client.pem"))
+        XCTAssertEqual(store.tlsPassphrase(for: profile.id), passphrase)
+        XCTAssertEqual(store.tlsPrivateKey(for: profile.id), key)
+
+        let withSecret = try XCTUnwrap(store.profileWithSecret(profile.id))
+        XCTAssertEqual(withSecret.tlsPrivateKeyPassphrase, passphrase)
+        XCTAssertEqual(withSecret.tlsPrivateKeyData, key)
+        XCTAssertNil(store.profile(with: profile.id)?.tlsPrivateKeyData)
+
+        let copy = store.duplicate(profile)
+        XCTAssertFalse(copy.tls.privateKeyInKeychain)
+        XCTAssertNil(store.tlsPassphrase(for: copy.id))
+        XCTAssertNil(store.tlsPrivateKey(for: copy.id))
+
+        store.delete(profile)
+        XCTAssertNil(store.tlsPassphrase(for: profile.id))
+        XCTAssertNil(store.tlsPrivateKey(for: profile.id))
+        XCTAssertNil(store.password(for: profile.id))
+    }
+
     // MARK: - Validation (FR-001)
 
     func testValidationErrorCases() {

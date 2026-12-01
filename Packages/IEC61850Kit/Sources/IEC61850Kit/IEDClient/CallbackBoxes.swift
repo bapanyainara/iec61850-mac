@@ -195,3 +195,32 @@ public final class ControlBox: IECCallbackBox, @unchecked Sendable {
     public override func reportReceived(_ report: OpaquePointer?) {}
     public override func genericServiceCompleted(invokeId: UInt32, error: IedClientError) {}
 }
+
+/// Receives TLS security events on a libiec61850 thread and yields redacted
+/// copies (FR-111, FR-112). The continuation is thread-safe.
+public final class TLSEventBox: IECCallbackBox, @unchecked Sendable {
+    public let continuation: AsyncStream<TLSSecurityEvent>.Continuation
+
+    public init(continuation: AsyncStream<TLSSecurityEvent>.Continuation) {
+        self.continuation = continuation
+        super.init()
+    }
+
+    public func emit(_ event: TLSSecurityEvent) {
+        continuation.yield(TLSSecurityEvent(
+            severity: event.severity,
+            code: event.code,
+            message: TLSLogRedactor.redact(event.message)
+        ))
+    }
+
+    public override func tlsEvent(level: TLSEventLevel, code: Int32, message: String) {
+        let severity: TLSSecurityEvent.Severity
+        switch level {
+        case CIEC61850.TLS_SEC_EVT_INFO: severity = .info
+        case CIEC61850.TLS_SEC_EVT_WARNING: severity = .warning
+        default: severity = .alarm
+        }
+        emit(TLSSecurityEvent(severity: severity, code: Int(code), message: message))
+    }
+}

@@ -31,6 +31,9 @@ struct ConnectionManagerView: View {
     @State private var selection: UUID?
     @State private var draft = ConnectionProfile(name: "", host: "")
     @State private var draftPassword = ""
+    @State private var draftTLSPassphrase = ""
+    @State private var draftTLSKey: Data?
+    @State private var removeStoredTLSKey = false
     @State private var draftSavedToStore = false
     @State private var testState: ConnectionTestState = .idle
     @State private var fileOperationNote: String?
@@ -38,6 +41,13 @@ struct ConnectionManagerView: View {
     @State private var confirmingDelete: UUID?
 
     private var store: ProfileStore { appModel.profileStore }
+
+    /// True when a private key will be available from the Keychain on connect.
+    private var keychainKeyPresent: Bool {
+        if draftTLSKey != nil { return true }
+        if removeStoredTLSKey { return false }
+        return store.tlsPrivateKey(for: draft.id) != nil
+    }
 
     private var filteredProfiles: [ConnectionProfile] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
@@ -56,7 +66,14 @@ struct ConnectionManagerView: View {
                 profileListPane
                     .frame(minWidth: 210, idealWidth: 250, maxWidth: 340)
                 VStack(spacing: 0) {
-                    ProfileEditorView(profile: $draft, password: $draftPassword)
+                    ProfileEditorView(
+                        profile: $draft,
+                        password: $draftPassword,
+                        tlsPassphrase: $draftTLSPassphrase,
+                        importedTLSKey: $draftTLSKey,
+                        removeStoredTLSKey: $removeStoredTLSKey,
+                        keychainKeyPresent: keychainKeyPresent
+                    )
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     Rectangle().fill(Color.naraBorderSubtle).frame(height: 1)
                     bottomBar
@@ -79,7 +96,7 @@ struct ConnectionManagerView: View {
         } message: { id in
             Text(
                 "“\(store.profile(with: id)?.name ?? "This profile")” will be removed from the list "
-                + "and its Keychain password deleted."
+                + "and its Keychain secrets deleted."
             )
         }
         .onAppear(perform: prepareInitialState)
@@ -300,6 +317,9 @@ struct ConnectionManagerView: View {
     private func startNewDraft() {
         draft = ConnectionProfile(name: "New connection", host: "")
         draftPassword = ""
+        draftTLSPassphrase = ""
+        draftTLSKey = nil
+        removeStoredTLSKey = false
         draftSavedToStore = false
         testState = .idle
         fileOperationNote = nil
@@ -311,6 +331,9 @@ struct ConnectionManagerView: View {
         guard let id, let profile = store.profile(with: id) else { return }
         draft = profile
         draftPassword = store.password(for: id) ?? ""
+        draftTLSPassphrase = store.tlsPassphrase(for: id) ?? ""
+        draftTLSKey = nil
+        removeStoredTLSKey = false
         draftSavedToStore = true
         testState = .idle
     }
@@ -346,12 +369,22 @@ struct ConnectionManagerView: View {
     @discardableResult
     private func saveDraft() -> Bool {
         guard draft.validationError == nil else { return false }
+        if removeStoredTLSKey && draftTLSKey == nil {
+            draft.tls.privateKeyInKeychain = false
+            store.setTLSPrivateKey(nil, for: draft.id)
+        }
+        if let key = draftTLSKey {
+            store.setTLSPrivateKey(key, for: draft.id)
+            draft.tls.privateKeyInKeychain = true
+            draft.tls.privateKeyPath = nil
+        }
         if store.profile(with: draft.id) != nil {
             store.update(draft)
         } else {
             store.add(draft)
         }
         store.setPassword(draftPassword.isEmpty ? nil : draftPassword, for: draft.id)
+        store.setTLSPassphrase(draftTLSPassphrase.isEmpty ? nil : draftTLSPassphrase, for: draft.id)
         draftSavedToStore = true
         selection = draft.id
         appModel.activity.record(level: .success, service: "profile.save", message: "saved “\(draft.name)”")
@@ -378,6 +411,13 @@ struct ConnectionManagerView: View {
         guard draft.validationError == nil, testState != .testing else { return }
         var candidate = draft
         if !draftPassword.isEmpty { candidate.password = draftPassword }
+        if !draftTLSPassphrase.isEmpty { candidate.tlsPrivateKeyPassphrase = draftTLSPassphrase }
+        if let key = draftTLSKey {
+            candidate.tlsPrivateKeyData = key
+            candidate.tls.privateKeyInKeychain = true
+        } else if !removeStoredTLSKey {
+            candidate.tlsPrivateKeyData = store.tlsPrivateKey(for: draft.id)
+        }
         testState = .testing
         Task {
             let client = IEDClient(profile: candidate)

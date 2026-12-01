@@ -26,7 +26,23 @@
     "Select" : { "comment" : "SBO control step" },
     "Built on libiec61850 by MZ Automation · GPL-3.0" : {
       "comment" : "Welcome window footer"
-    }
+    },
+    "Poll as dataset" : { "comment" : "Watch list: batch polls into one dataset read (FR-025)" },
+    "New dataset" : { "comment" : "Create dynamic dataset sheet title (FR-053)" },
+    "Persistent" : { "comment" : "Dynamic dataset scope" },
+    "This association" : { "comment" : "Association-specific dynamic dataset scope" },
+    "Write dataset" : { "comment" : "Dataset write sheet title (FR-052)" },
+    "Delete dataset?" : { "comment" : "Confirm deletion of a dynamic dataset" },
+    "Enable TLS" : { "comment" : "TLS profile toggle (FR-110)" },
+    "Certificate chain validation is off" : { "comment" : "NFR-SEC-05 warning" },
+    "Allow only known certificates" : { "comment" : "TLS certificate pinning toggle" },
+    "Chain validation" : { "comment" : "TLS chain validation toggle" },
+    "Own certificate" : { "comment" : "TLS client certificate field" },
+    "Private key" : { "comment" : "TLS private key field" },
+    "Key passphrase" : { "comment" : "TLS key passphrase, stored in the Keychain" },
+    "CA certificates" : { "comment" : "TLS CA certificate list" },
+    "Allowed peers" : { "comment" : "TLS pinned peer certificate list" },
+    "Import into Keychain…" : { "comment" : "Copy a private key into the Keychain (FR-112)" }
   },
   "version" : "1.0"
 }
