@@ -190,26 +190,26 @@ private func makeOctetString(_ data: Data) -> OpaquePointer? {
 
 private let journalEntryDestroyer: LinkedListValueDeleteFunction = kujangDestroyJournalEntry
 
-private func destroyJournal(_ list: OpaquePointer?) {
+private func destroyJournal(_ list: LinkedList?) {
     guard let list else { return }
     LinkedList_destroyDeep(list, journalEntryDestroyer)
 }
 
-private func parseJournal(_ list: OpaquePointer?) -> [LogEntry] {
+private func parseJournal(_ list: LinkedList?) -> [LogEntry] {
     guard let list else { return [] }
     defer { destroyJournal(list) }
     var entries: [LogEntry] = []
     var element = LinkedList_getNext(list)
     while let current = element {
         if let data = current.pointee.data {
-            entries.append(decodeJournalEntry(OpaquePointer(data)))
+            entries.append(decodeJournalEntry(data.assumingMemoryBound(to: sMmsJournalEntry.self)))
         }
         element = LinkedList_getNext(current)
     }
     return entries
 }
 
-private func decodeJournalEntry(_ entry: OpaquePointer) -> LogEntry {
+private func decodeJournalEntry(_ entry: MmsJournalEntry) -> LogEntry {
     let entryID: Data
     if case .octetString(let data) = MMSValueCodec.decode(MmsJournalEntry_getEntryID(entry)) {
         entryID = data
@@ -228,7 +228,7 @@ private func decodeJournalEntry(_ entry: OpaquePointer) -> LogEntry {
         var element = LinkedList_getNext(variables)
         while let current = element {
             if let data = current.pointee.data {
-                let variable = OpaquePointer(data)
+                let variable = data.assumingMemoryBound(to: sMmsJournalVariable.self)
                 let tag = MmsJournalVariable_getTag(variable).map { String(cString: $0) } ?? ""
                 let value = MMSValueCodec.decode(MmsJournalVariable_getValue(variable))
                 raw.append((tag, value))
@@ -246,5 +246,5 @@ private func decodeJournalEntry(_ entry: OpaquePointer) -> LogEntry {
 @_cdecl("kujang_destroy_journal_entry")
 func kujangDestroyJournalEntry(_ value: UnsafeMutableRawPointer?) {
     guard let value else { return }
-    MmsJournalEntry_destroy(OpaquePointer(value))
+    MmsJournalEntry_destroy(value.assumingMemoryBound(to: sMmsJournalEntry.self))
 }

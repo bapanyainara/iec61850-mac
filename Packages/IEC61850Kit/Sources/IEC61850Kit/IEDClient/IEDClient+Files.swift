@@ -177,12 +177,12 @@ private func withOptionalCString<T>(
 
 private let fileDirectoryEntryDestroyer: LinkedListValueDeleteFunction = kujangDestroyFileDirectoryEntry
 
-private func destroyFileDirectory(_ list: OpaquePointer?) {
+private func destroyFileDirectory(_ list: LinkedList?) {
     guard let list else { return }
     LinkedList_destroyDeep(list, fileDirectoryEntryDestroyer)
 }
 
-private func parseFileDirectory(_ list: OpaquePointer?) -> [FileEntry] {
+private func parseFileDirectory(_ list: LinkedList?) -> [FileEntry] {
     guard let list else { return [] }
     defer { destroyFileDirectory(list) }
     var entries: [FileEntry] = []
@@ -219,7 +219,7 @@ final class FileReceiveBox: @unchecked Sendable {
     let progress: @Sendable (FileTransferProgress) -> FileTransferDirective
 
     private let lock = NSLock()
-    private var handle: FileHandle?
+    private var handle: Foundation.FileHandle?
     private var bytes: Int64 = 0
     private var cancelled = false
     private(set) var writeError: String?
@@ -245,7 +245,7 @@ final class FileReceiveBox: @unchecked Sendable {
         guard FileManager.default.createFile(atPath: partialURL.path, contents: nil) else {
             throw IECError.fileIO("Could not create a temporary file for the download.")
         }
-        handle = try FileHandle(forWritingTo: partialURL)
+        handle = try Foundation.FileHandle(forWritingTo: partialURL)
     }
 
     func cancel() {
