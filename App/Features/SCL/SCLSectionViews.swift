@@ -92,7 +92,7 @@ struct SCLTreeDetail: View {
                 row("logical nodes", "\(ld.logicalNodes.count)")
             }
         } else if let located = logicalNode(id) {
-            logicalNodeDetail(located.ln, ied: located.ied)
+            logicalNodeDetail(located.ln)
         } else if let lnType = document.dataTypeTemplates.logicalNodeTypes.first(where: { $0.nodeID == id }) {
             section(lnType.id) {
                 row("lnClass", lnType.lnClass)
@@ -156,7 +156,7 @@ struct SCLTreeDetail: View {
     }
 
     @ViewBuilder
-    private func logicalNodeDetail(_ ln: SCLLogicalNode, ied: SCLIED) -> some View {
+    private func logicalNodeDetail(_ ln: SCLLogicalNode) -> some View {
         section(ln.name) {
             row("lnType", ln.lnType)
             row("desc", ln.desc)
@@ -172,7 +172,6 @@ struct SCLTreeDetail: View {
             if !ln.dataSets.isEmpty {
                 row("datasets", ln.dataSets.map(\.name).joined(separator: ", "))
             }
-            _ = ied
         }
     }
 

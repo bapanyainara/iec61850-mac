@@ -49,13 +49,13 @@ struct SCLTests {
         for row in rows {
             let url = try #require(Fixture.repo(row.0), "missing \(row.0)")
             let document = try #require(SCLParser.open(contentsOf: url).document)
-            #expect(document.parseFindings.isEmpty, row.0)
-            #expect(document.logicalDeviceCount == row.1, row.0)
-            #expect(document.logicalNodeCount == row.2, row.0)
-            #expect(document.definedDataObjectCount == row.3, row.0)
-            #expect(document.definedSubDataObjectCount == row.4, row.0)
-            #expect(document.definedDataAttributeCount == row.5, row.0)
-            #expect(document.definedBasicDataAttributeCount == row.6, row.0)
+            #expect(document.parseFindings.isEmpty, "\(row.0)")
+            #expect(document.logicalDeviceCount == row.1, "\(row.0)")
+            #expect(document.logicalNodeCount == row.2, "\(row.0)")
+            #expect(document.definedDataObjectCount == row.3, "\(row.0)")
+            #expect(document.definedSubDataObjectCount == row.4, "\(row.0)")
+            #expect(document.definedDataAttributeCount == row.5, "\(row.0)")
+            #expect(document.definedBasicDataAttributeCount == row.6, "\(row.0)")
         }
     }
 
@@ -264,9 +264,9 @@ struct GlossaryTests {
     @Test("every FC, CDC sample, LN class, TrgOps, OptFlds and control model has both languages")
     func coverage() {
         for entry in IECGlossary.allEntries {
-            #expect(!entry.english.isEmpty, entry.id)
-            #expect(!entry.indonesian.isEmpty, entry.id)
-            #expect(!entry.term.isEmpty, entry.id)
+            #expect(!entry.english.isEmpty, "\(entry.id)")
+            #expect(!entry.indonesian.isEmpty, "\(entry.id)")
+            #expect(!entry.term.isEmpty, "\(entry.id)")
         }
         #expect(IECGlossary.cdc("SPS") != nil)
         #expect(IECGlossary.logicalNodeClass("XCBR")?.english.contains("Circuit breaker") == true)
