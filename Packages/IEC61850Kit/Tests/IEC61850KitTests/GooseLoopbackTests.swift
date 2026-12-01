@@ -13,17 +13,18 @@ import IEC61850Kit
 struct GooseLoopbackTests {
     private let enabled = ProcessInfo.processInfo.environment["KUJANG_RAW_ETHERNET"] == "1"
 
-    @Test("TC-GOOSE-02 observe goose_publisher_example on an feth pair")
+    @Test(
+        "TC-GOOSE-02 observe goose_publisher_example on an feth pair",
+        .enabled(if: ProcessInfo.processInfo.environment["KUJANG_RAW_ETHERNET"] == "1")
+    )
     func publisherOnFeth() async throws {
-        guard enabled else {
-            throw Skip("set KUJANG_RAW_ETHERNET=1 to run the virtual-interface GOOSE test")
-        }
+        guard enabled else { return }
         guard sudoAvailable() else {
-            throw Skip("sudo -n is required to create feth and open BPF")
+            throw TestFailure("sudo -n is required to create feth and open BPF")
         }
         let publisher = TestIEDs.exampleBinaryURL("goose_publisher_example")
         guard FileManager.default.isExecutableFile(atPath: publisher.path) else {
-            throw Skip("goose_publisher_example is not built")
+            throw TestFailure("goose_publisher_example is not built")
         }
         guard run(["/sbin/ifconfig", "feth0", "create"]) == 0,
               run(["/sbin/ifconfig", "feth1", "create"]) == 0,
@@ -33,7 +34,7 @@ struct GooseLoopbackTests {
         else {
             _ = run(["/sbin/ifconfig", "feth0", "destroy"])
             _ = run(["/sbin/ifconfig", "feth1", "destroy"])
-            throw Skip("this Mac could not create an feth pair")
+            throw TestFailure("this Mac could not create an feth pair")
         }
         defer {
             _ = run(["/sbin/ifconfig", "feth0", "destroy"])
@@ -46,7 +47,7 @@ struct GooseLoopbackTests {
         do {
             try await monitor.startCapture(on: "feth1")
         } catch {
-            throw Skip("BPF capture did not start on feth1: \(error)")
+            throw TestFailure("BPF capture did not start on feth1: \(error)")
         }
         defer { Task { await monitor.stopCapture() } }
 
@@ -79,7 +80,7 @@ struct GooseLoopbackTests {
         if !matched {
             let text = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
             if text.contains("Failed to create") {
-                throw Skip("goose_publisher_example could not open feth0. \(text.suffix(400))")
+                throw TestFailure("goose_publisher_example could not open feth0. \(text.suffix(400))")
             }
         }
         #expect(matched)

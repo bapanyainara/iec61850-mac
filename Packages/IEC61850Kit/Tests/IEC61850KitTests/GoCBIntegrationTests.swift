@@ -74,10 +74,10 @@ struct GoCBIntegrationTests {
 private func withGooseServer(_ body: () async throws -> Void) async throws {
     let binary = TestIEDs.exampleBinaryURL("server_example_goose")
     guard FileManager.default.isExecutableFile(atPath: binary.path) else {
-        throw Skip("server_example_goose is not built")
+        throw TestFailure("server_example_goose is not built")
     }
     guard sudoAvailable() else {
-        throw Skip("sudo -n is required to bind TCP 102 for server_example_goose")
+        throw TestFailure("sudo -n is required to bind TCP 102 for server_example_goose")
     }
     let logURL = FileManager.default.temporaryDirectory
         .appendingPathComponent("kujang-goose-server-\(UUID().uuidString).log")
