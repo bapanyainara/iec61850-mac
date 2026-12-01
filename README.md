@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>A native, open-source IEC 61850 client and monitor for macOS.</b><br>
-  MMS · Control · Reports · GOOSE · Sampled Values · SCL — built on <a href="https://libiec61850.com">libiec61850</a> by MZ Automation.
+  MMS · Control · Reports · Datasets · Files · Logs · TLS · GOOSE monitor · SCL — built on <a href="https://libiec61850.com">libiec61850</a> by MZ Automation.
 </p>
 
 <p align="center">
@@ -22,14 +22,14 @@
   <img alt="Universal" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-1A7A70">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-C05228?logo=swift&logoColor=white">
   <img alt="libiec61850 1.6.2.1" src="https://img.shields.io/badge/libiec61850-1.6.2.1-8A6A10">
-  <img alt="Status" src="https://img.shields.io/badge/status-pre--alpha-B84460">
+  <img alt="Status: alpha, in development" src="https://img.shields.io/badge/status-alpha%20%C2%B7%20in%20development-C05228">
 </p>
 
 ---
 
-> **Status: v0.1 "Bilah" implemented on branch `feat/mvp-v0.1`.** The MMS client core is complete and tested in CI against libiec61850's example servers; see the [PR](https://github.com/bapanyainara/iec61850-mac/pulls). Features below are the planned scope with their target release.
+> **Status: alpha, in development — on `main`, no tagged release yet.** v0.1 "Bilah" (the MMS client core) and the v0.2 "Gagang" work already merged are in this tree: the SCL viewer ([#4](https://github.com/bapanyainara/iec61850-mac/pull/4)), the GOOSE monitor ([#5](https://github.com/bapanyainara/iec61850-mac/pull/5)), file and log services ([#3](https://github.com/bapanyainara/iec61850-mac/pull/3)), and dynamic datasets, dataset write, poll-as-dataset, and TLS ([#2](https://github.com/bapanyainara/iec61850-mac/pull/2)). CI on `main` builds the app and runs the kit and app tests. A GOOSE publisher, a Sampled Values scope, and an IED simulator are not in this tree.
 
-**Ringkasan (Bahasa Indonesia).** Kujang IEC 61850 adalah aplikasi macOS native dan open-source untuk IEC 61850: klien MMS (browse model, read/write, kontrol direct/SBO, report, dataset, file, log), monitor dan publisher GOOSE, viewer Sampled Values 9-2LE, dan penampil SCL — dibangun di atas libiec61850 dari MZ Automation, berlisensi GPL-3.0. Cocok untuk insinyur proteksi, SCADA, otomasi gardu induk, integrator, dan mahasiswa pengguna Mac. Rilis awal berupa DMG di GitHub Releases yang belum dinotarisasi (proyek belum memiliki akun Apple developer) — lihat langkah *Install* di bawah untuk membukanya pertama kali. Target jangka panjang: Mac App Store.
+**Ringkasan (Bahasa Indonesia).** Kujang IEC 61850 adalah aplikasi macOS native dan open-source untuk IEC 61850, dibangun di atas libiec61850 dari MZ Automation, berlisensi GPL-3.0. Yang ada di `main` saat ini: klien MMS (browse model, read/write, kontrol direct/SBO, report, dataset termasuk dataset dinamis dan tulis dataset), layanan file dan log, TLS, monitor GOOSE, dan penampil SCL. Publisher GOOSE, scope Sampled Values, dan simulator IED belum ada. Belum ada rilis bertanda. Cocok untuk insinyur proteksi, SCADA, otomasi gardu induk, integrator, dan mahasiswa pengguna Mac.
 
 Most IEC 61850 engineering tools run only on Windows. **Kujang IEC 61850** brings a calm, keyboard-friendly, dark-mode-aware IEC 61850 workbench to the Mac — for substation automation, protection and SCADA engineers, integrators, IED developers and students.
 
@@ -37,35 +37,36 @@ Most IEC 61850 engineering tools run only on Windows. **Kujang IEC 61850** bring
 
 ## Features
 
-| | Feature | Release |
+| | Feature | In this tree |
 |---|---|---|
-| 🔌 | **Connection profiles** — host/port, ACSE, password auth, timeouts; secrets in Keychain | v0.1 |
-| 🌳 | **IED browser** — logical devices → logical nodes → data objects → attributes, FC/CDC, search | v0.1 |
-| ✏️ | **Read / write / watch** — typed editors, quality & timestamp decoding, polling | v0.1 |
-| 🎛️ | **Control** — direct & select-before-operate, normal & enhanced security, AddCause | v0.1 |
-| 📨 | **Reports** — BRCB/URCB configure, enable, GI, live view | v0.1 |
-| 🗂️ | **Datasets** — browse & read (create/delete in v0.2) | v0.1 |
-| 📄 | **CSV export** & activity log | v0.1 |
-| 🧾 | **SCL viewer** — ICD/CID/IID/SCD/SSD, validation, Communication section | v0.2 |
-| 🧪 | **IED simulator** — run a libiec61850 server generated from your SCL file | future |
-| 📁 | **File & log services** — browse, get, set, delete, rename; LCB and log query | v0.2 |
-| 🔐 | **TLS** (IEC 62351 via mbedTLS) | v0.2 |
-| ⚡ | **GOOSE monitor** (v0.2) & **publisher** (v1.0) | v0.2 / v1.0 |
-| 📈 | **Sampled Values 9-2LE scope** | v1.0 |
-| 🌗 | Light & dark mode (Nara Pastel), VoiceOver, keyboard; English & Bahasa Indonesia | v0.1 / v1.0 |
+| 🔌 | **Connection profiles** — host/port, ACSE, password auth, timeouts; secrets in the Keychain | on `main` |
+| 🌳 | **IED browser** — logical devices → logical nodes → data objects → attributes, FC/CDC, search | on `main` |
+| ✏️ | **Read / write / watch** — typed editors, quality and timestamp decoding, polling | on `main` |
+| 🎛️ | **Control** — direct and select-before-operate, normal and enhanced security, AddCause | on `main` |
+| 📨 | **Reports** — BRCB/URCB configure, enable, GI, live view | on `main` |
+| 🗂️ | **Datasets** — directory and read; dynamic create/delete (persistent `LD/LN.Name` and association `@Name`); dataset write; poll the watch list as one dataset read | on `main` |
+| 📄 | **CSV export** and activity log | on `main` |
+| 🧾 | **SCL viewer** — ICD/CID/IID/SCD/SSD, structural validation, optional XSD when you supply a schema, Communication section with "Connect to this IED", glossary | on `main` |
+| 📁 | **File services** — browse, get, set, delete, rename | on `main` |
+| 📜 | **Log service** — LCB, query by time or after an entry | on `main` |
+| 🔐 | **TLS** — MMS over TLS (mbedTLS): own certificate, private key from a file or the Keychain, CA certificates, pinned peers, CRLs, chain validation, TLS 1.2/1.3 bounds | on `main` |
+| ⚡ | **GOOSE monitor** — observe or subscribe, GoCB via MMS, TAL supervision, CSV. A publisher is not in this tree | on `main` |
+| 🌗 | Light and dark mode (Nara Pastel), VoiceOver and keyboard for the primary flows. The UI is English; a complete Bahasa Indonesia UI is not in this tree | on `main` |
+| 🧪 | **IED simulator** — a libiec61850 server generated from an SCL file | not in this tree |
+| 📈 | **Sampled Values 9-2LE scope** | not in this tree |
 
 See the [roadmap](docs/ROADMAP.md).
 
 ## Requirements
 
 - macOS 14 Sonoma or later, Apple Silicon or Intel
-- For GOOSE/SV: a wired Ethernet interface and raw-Ethernet (BPF) access — see below
+- For the GOOSE monitor: a wired Ethernet interface and raw-Ethernet (BPF) access — see below
 
 ## Install
 
 DMGs will be published on [GitHub Releases](https://github.com/bapanyainara/iec61850-mac/releases) starting with v0.1.
 
-> **Unsigned build notice.** The project has no Apple developer account yet, so release builds are **ad-hoc signed and not notarized**. macOS Gatekeeper will refuse to open the app the first time. Check the SHA-256 checksum from the release notes, then use one of the options below. If you prefer, [build from source](#build-from-source) instead.
+> **Unsigned build notice.** Release builds are **ad-hoc signed and not notarized**. No release has been tagged yet; when a DMG is published, macOS Gatekeeper will refuse to open the app the first time. Check the SHA-256 checksum from the release notes, then use one of the options below. If you prefer, [build from source](#build-from-source) instead.
 
 1. Verify the download: `shasum -a 256 Kujang-IEC61850-*.dmg` and compare with the release notes.
 2. Open the DMG and drag **Kujang IEC 61850** to *Applications*.
@@ -78,7 +79,7 @@ DMGs will be published on [GitHub Releases](https://github.com/bapanyainara/iec6
      xattr -dr com.apple.quarantine "/Applications/Kujang IEC 61850.app"
      ```
 
-You only need to do this once per downloaded version. Developer ID signing and notarization will follow once the project has its own Apple developer account. The **Mac App Store** is the long-term goal. Because the App Sandbox forbids raw Ethernet access, an App Store edition would cover MMS, SCL and TLS, while GOOSE/SV stay in the GitHub edition. A Homebrew cask may come later.
+You only need to do this once per downloaded version.
 
 ## Build from source
 
@@ -105,12 +106,13 @@ instead.
 Run the tests (they start libiec61850's example servers on localhost as test IEDs):
 
 ```bash
-./scripts/run-test-ieds.sh start   # IED-BASIC :10102, IED-CTRL :10103, IED-AUTH :10104, IED-TLS :3782
+./scripts/run-test-ieds.sh start   # basic :10102, control :10103, auth :10104,
+                                   # files :10105, log :10106, TLS :3782, TLS 1.2 fixture :13783
 swift test --package-path Packages/IEC61850Kit
 ./scripts/run-test-ieds.sh stop
 ```
 
-Package an ad-hoc-signed DMG (no Apple developer account needed):
+Package an ad-hoc-signed DMG:
 
 ```bash
 make app-release
@@ -119,14 +121,9 @@ make app-release
 
 Architecture: libiec61850 (C) → `IEC61850Kit` (Swift actors, async/await) → view models → SwiftUI. Details in [docs/SAD.md](docs/SAD.md).
 
-## GOOSE & Sampled Values on macOS
+## GOOSE on macOS
 
-GOOSE and SV are raw Ethernet protocols. libiec61850 reads them on macOS through BPF devices (`/dev/bpf*`), which are root-only by default. Kujang IEC 61850 offers:
-
-1. **ChmodBPF-style permissions** (the supported option for current, ad-hoc-signed builds): a launch daemon gives the `access_bpf` group read/write access to `/dev/bpf*`, the same approach Wireshark's macOS installer uses. If you already installed Wireshark's ChmodBPF and your user is in `access_bpf`, Kujang detects it automatically; otherwise the app walks you through the setup.
-2. **Kujang network helper** (planned once releases are Developer ID signed): a small, open-source launchd daemon, installed only when you ask, that opens BPF for the app and does nothing else. You approve it in *System Settings › General › Login Items*, and you can remove it the same way. It relies on code-signing checks, so it is not offered in ad-hoc-signed builds.
-
-MMS features never need extra privileges. A future Mac App Store edition would not include GOOSE/SV, because sandboxed apps cannot access BPF.
+GOOSE is a raw Ethernet protocol. libiec61850 reads it on macOS through BPF devices (`/dev/bpf*`), which are root-only by default. The app includes a guided ChmodBPF-style setup and detects an existing `access_bpf` group (the same approach Wireshark's macOS installer uses). A privileged helper that opens BPF for the app is not in this tree. MMS, files, logs, TLS, and the SCL viewer do not need raw Ethernet. Sampled Values capture is not in this tree.
 
 ## Documentation
 
