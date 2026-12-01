@@ -103,6 +103,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     case clientError(code: Int32, name: String)
     /// The connection is closing or closed; the operation was not performed.
     case cancelled
+    /// Structural or schema findings from an SCL file (FR-092, FR-093, SAD §10).
+    case scl([SCLFinding])
 
     public var description: String {
         switch self {
@@ -124,6 +126,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case .control(let failure): "Operate failed — \(failure.description)"
         case .clientError(let code, let name): "\(name) (code \(code))"
         case .cancelled: "The operation was cancelled."
+        case .scl(let findings):
+            "SCL: \(findings.count) finding\(findings.count == 1 ? "" : "s")"
         }
     }
 

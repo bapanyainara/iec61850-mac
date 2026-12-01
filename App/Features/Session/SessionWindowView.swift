@@ -258,6 +258,13 @@ struct SessionWindowView: View {
             Text("MMS \(session.profile.endpointDescription)")
                 .font(.system(size: 10, design: .monospaced))
                 .foregroundStyle(Color.naraTextSecondary)
+            if let source = session.sclLabels?.sourceName {
+                Text("SCL \(source)")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(Color.naraTextSecondary)
+                    .lineLimit(1)
+                    .help("CDC, description and enumeration labels from \(source)")
+            }
             Spacer()
             HStack(spacing: 5) {
                 Circle()

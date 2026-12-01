@@ -78,10 +78,18 @@ struct InspectorView: View {
                     .foregroundStyle(Color.naraTextSecondary)
             }
             if let fc = node.functionalConstraint {
-                Text(fc.explanation)
+                Text(IECGlossary.functionalConstraint(fc).summary(languageCode: IECGlossary.preferredLanguageCode()))
                     .font(.caption)
                     .foregroundStyle(Color.naraTextTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                let other = IECGlossary.preferredLanguageCode() == "id" ? "en" : "id"
+                Text(IECGlossary.functionalConstraint(fc).summary(languageCode: other))
+                    .font(.caption2)
+                    .foregroundStyle(Color.naraTextTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let annotation = session.sclLabels?.annotation(for: node.reference) {
+                sclLabels(annotation, node: node)
             }
             HStack(spacing: 6) {
                 Text("MMS type")
@@ -92,6 +100,45 @@ struct InspectorView: View {
                     .foregroundStyle(Color.naraTextPrimary)
             }
         }
+    }
+
+    private func sclLabels(_ annotation: SCLAnnotation, node: BrowserNode) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let cdc = annotation.cdc {
+                Text("CDC \(cdc)")
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Color.naraTextPrimary)
+                if let entry = IECGlossary.cdc(cdc) {
+                    Text(entry.summary(languageCode: IECGlossary.preferredLanguageCode()))
+                        .font(.caption)
+                        .foregroundStyle(Color.naraTextTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if node.kind == .logicalNode, let lnClass = annotation.lnClass, let entry = IECGlossary.logicalNodeClass(lnClass) {
+                Text(entry.summary(languageCode: IECGlossary.preferredLanguageCode()))
+                    .font(.caption)
+                    .foregroundStyle(Color.naraTextTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let desc = annotation.description {
+                Text(desc)
+                    .font(.caption)
+                    .foregroundStyle(Color.naraTextSecondary)
+            }
+            if let du = annotation.dU {
+                Text("dU · \(du)")
+                    .font(.caption)
+                    .foregroundStyle(Color.naraTextSecondary)
+            }
+            if let members = annotation.enumeration, !members.isEmpty {
+                Text(members.map { "\($0.ordinal) \($0.text)" }.joined(separator: " · "))
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(Color.naraTextTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func valueSection(_ node: BrowserNode) -> some View {

@@ -515,6 +515,10 @@ struct ControlSheet: View {
                 Divider()
                 confirmationRow("Object", value: objectReference, monospaced: true)
                 confirmationRow("Control model", value: controlModel.label)
+                Text(IECGlossary.controlModel(controlModel).summary(languageCode: IECGlossary.preferredLanguageCode()))
+                    .font(.caption)
+                    .foregroundStyle(Color.naraTextTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
                 confirmationRow("Value", value: ctlValDisplay, monospaced: true)
                 if isProduction {
                     Text("Production IED — type the object name to confirm:")
