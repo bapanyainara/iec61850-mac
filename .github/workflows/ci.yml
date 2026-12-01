@@ -6,6 +6,8 @@
 # One job by design: GitHub's macos-15 queue cancels jobs that wait more
 # than ~15 minutes during congestion, and dependent jobs then skip. A
 # single job is one queue ticket; with the .deps cache the build is fast.
+# The cache key includes the mbedTLS lock files so a TLS build is not
+# restored from a pre-TLS archive.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 The Kujang IEC 61850 contributors
