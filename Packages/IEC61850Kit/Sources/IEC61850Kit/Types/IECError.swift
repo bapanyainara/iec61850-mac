@@ -103,6 +103,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     case clientError(code: Int32, name: String)
     /// The connection is closing or closed; the operation was not performed.
     case cancelled
+    /// A local file could not be created, written, or replaced (FR-061).
+    case fileIO(String)
     /// Structural or schema findings from an SCL file (FR-092, FR-093, SAD §10).
     case scl([SCLFinding])
 
@@ -126,6 +128,7 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case .control(let failure): "Operate failed — \(failure.description)"
         case .clientError(let code, let name): "\(name) (code \(code))"
         case .cancelled: "The operation was cancelled."
+        case .fileIO(let message): "File error: \(message)"
         case .scl(let findings):
             "SCL: \(findings.count) finding\(findings.count == 1 ? "" : "s")"
         }
@@ -171,5 +174,48 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     /// Raw libiec61850 name for logging (e.g. "IED_ERROR_ACCESS_DENIED").
     public static func errorName(_ error: IedClientError) -> String {
         kujangErrorToString(error)
+    }
+
+    /// Maps an MMS file/journal error (rename and obtainFile report `MmsError`
+    /// directly) onto the same typed errors as `IedClientError`.
+    static func from(mmsError: MmsError) -> IECError {
+        switch mmsError {
+        case CIEC61850.MMS_ERROR_NONE:
+            .invalidArgument
+        case CIEC61850.MMS_ERROR_CONNECTION_REJECTED:
+            .connectionRejected
+        case CIEC61850.MMS_ERROR_CONNECTION_LOST:
+            .connectionLost
+        case CIEC61850.MMS_ERROR_SERVICE_TIMEOUT:
+            .timeout
+        case CIEC61850.MMS_ERROR_OUTSTANDING_CALL_LIMIT:
+            .temporarilyUnavailable
+        case CIEC61850.MMS_ERROR_INVALID_ARGUMENTS:
+            .invalidArgument
+        case CIEC61850.MMS_ERROR_ACCESS_OBJECT_ACCESS_DENIED,
+             CIEC61850.MMS_ERROR_FILE_FILE_ACCESS_DENIED:
+            .accessDenied
+        case CIEC61850.MMS_ERROR_ACCESS_OBJECT_NON_EXISTENT,
+             CIEC61850.MMS_ERROR_DEFINITION_OBJECT_UNDEFINED,
+             CIEC61850.MMS_ERROR_FILE_FILE_NON_EXISTENT:
+            .objectDoesNotExist
+        case CIEC61850.MMS_ERROR_ACCESS_OBJECT_ACCESS_UNSUPPORTED:
+            .objectAccessUnsupported
+        case CIEC61850.MMS_ERROR_ACCESS_TEMPORARILY_UNAVAILABLE,
+             CIEC61850.MMS_ERROR_FILE_FILE_BUSY:
+            .temporarilyUnavailable
+        case CIEC61850.MMS_ERROR_ACCESS_OBJECT_VALUE_INVALID,
+             CIEC61850.MMS_ERROR_FILE_FILENAME_SYNTAX_ERROR,
+             CIEC61850.MMS_ERROR_FILE_FILENAME_AMBIGUOUS,
+             CIEC61850.MMS_ERROR_FILE_DUPLICATE_FILENAME,
+             CIEC61850.MMS_ERROR_FILE_POSITION_INVALID:
+            .invalidArgument
+        case CIEC61850.MMS_ERROR_REJECT_UNRECOGNIZED_SERVICE,
+             CIEC61850.MMS_ERROR_OTHER,
+             CIEC61850.MMS_ERROR_SERVICE_OTHER:
+            .serviceNotSupported
+        default:
+            .clientError(code: Int32(mmsError.rawValue), name: "MMS_ERROR_\(mmsError.rawValue)")
+        }
     }
 }
