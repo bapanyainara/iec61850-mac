@@ -161,7 +161,9 @@ public extension IEDClient {
             encoded.append(mmsValue)
         }
 
-        let list = LinkedList_create()
+        guard let list = LinkedList_create() else {
+            throw IECError.invalidArgument
+        }
         defer { LinkedList_destroyStatic(list) }
         for value in encoded {
             LinkedList_add(list, UnsafeMutableRawPointer(value))

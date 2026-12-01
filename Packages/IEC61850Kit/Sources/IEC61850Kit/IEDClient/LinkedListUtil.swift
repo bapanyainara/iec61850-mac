@@ -49,7 +49,9 @@ public enum LinkedListUtil {
     /// list nodes and the copies. The strings only need to stay alive for
     /// the duration of the libiec61850 call (it copies what it needs).
     static func withCStringList<T>(_ strings: [String], _ body: (LinkedList) throws -> T) rethrows -> T {
-        let list = LinkedList_create()
+        guard let list = LinkedList_create() else {
+            preconditionFailure("LinkedList_create failed")
+        }
         var copies: [UnsafeMutablePointer<CChar>] = []
         copies.reserveCapacity(strings.count)
         for string in strings {
