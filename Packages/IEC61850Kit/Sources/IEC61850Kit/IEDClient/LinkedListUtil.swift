@@ -87,7 +87,8 @@ public enum LinkedListUtil {
             }
             element = LinkedList_getNext(current)
         }
-        LinkedList_destroy(list)
+        // destroy() would free() each element again. The values are already deleted.
+        LinkedList_destroyStatic(list)
         return result
     }
 }

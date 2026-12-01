@@ -81,14 +81,15 @@ int main(int argc, char** argv)
     printf("Using libIEC61850 version %s\n", LibIEC61850_getVersionString());
 
     TLSConfiguration tls = TLSConfiguration_create();
-    /* The fixture checks the client's version bound, not its certificate. */
+    /* Same certificate policy as tls_server_example. The bundled client
+     * certificate expired in 2022; allowing only that known certificate
+     * clears the expiry flag, which is what the stock server does.
+     * Time validation is off as well so a byte-for-byte mismatch cannot
+     * turn the expired example certificate into a handshake failure. */
     TLSConfiguration_setChainValidation(tls, false);
-    TLSConfiguration_setAllowOnlyKnownCertificates(tls, false);
+    TLSConfiguration_setAllowOnlyKnownCertificates(tls, true);
+    TLSConfiguration_setTimeValidation(tls, false);
     TLSConfiguration_setEventHandler(tls, security_event, NULL);
-    /* mbedtls 3.6's default list leads with TLS 1.3 suites. When the
-     * maximum version is TLS 1.2, offer a 1.2 suite explicitly. */
-    TLSConfiguration_clearCipherSuiteList(tls);
-    TLSConfiguration_addCipherSuite(tls, 0xC02F); /* ECDHE_RSA_WITH_AES_128_GCM_SHA256 */
     if (strcmp(maxTLS, "1.3") == 0) {
         TLSConfiguration_setMinTlsVersion(tls, TLS_VERSION_TLS_1_2);
         TLSConfiguration_setMaxTlsVersion(tls, TLS_VERSION_TLS_1_3);
@@ -100,7 +101,8 @@ int main(int argc, char** argv)
     if (!load_file(tls, directory, "server_CA1_1.key", 0)
         || !load_file(tls, directory, "server_CA1_1.pem", 1)
         || !load_file(tls, directory, "root_CA1.pem", 2)
-        || !load_file(tls, directory, "client_CA1_1.pem", 3)) {
+        || !load_file(tls, directory, "client_CA1_1.pem", 3)
+        || !load_file(tls, directory, "client_CA1_2.pem", 3)) {
         TLSConfiguration_destroy(tls);
         return 3;
     }
