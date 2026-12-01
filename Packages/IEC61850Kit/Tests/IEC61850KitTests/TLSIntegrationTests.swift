@@ -145,17 +145,8 @@ struct TLSIntegrationTests {
     func versionBounds() async throws {
         let endpoint = try TestIEDs.tls12()
         let files = try material()
-        let tooNew = IEDClient(profile: profile(
-            endpoint: endpoint,
-            material: files,
-            minimum: .tls13,
-            maximum: .tls13
-        ))
-        await #expect(throws: IECError.self) {
-            try await tooNew.connect()
-        }
-        await tooNew.release()
-
+        // Prove TLS 1.2 works before the mismatch attempt. A rejected 1.3
+        // handshake must not be what we use to decide the server is down.
         let compatible = IEDClient(profile: profile(
             endpoint: endpoint,
             material: files,
@@ -166,6 +157,17 @@ struct TLSIntegrationTests {
         let devices = try await compatible.logicalDevices()
         #expect(!devices.isEmpty)
         await compatible.release()
+
+        let tooNew = IEDClient(profile: profile(
+            endpoint: endpoint,
+            material: files,
+            minimum: .tls13,
+            maximum: .tls13
+        ))
+        await #expect(throws: IECError.self) {
+            try await tooNew.connect()
+        }
+        await tooNew.release()
     }
 
     @Test("a CRL file is loaded, and a file that is not a CRL is reported before connect")

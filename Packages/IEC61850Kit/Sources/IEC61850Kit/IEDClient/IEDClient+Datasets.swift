@@ -149,14 +149,12 @@ public extension IEDClient {
                     connection, &specError, ref, member.functionalConstraint.cValue
                 )
             }
-            defer {
-                if let spec {
-                    MmsVariableSpecification_destroy(spec)
-                }
-            }
             if specError != CIEC61850.IED_ERROR_OK {
                 throw IECError.from(specError)
             }
+            // The specification is intentionally not destroyed here. The same
+            // call in `write` keeps it for the life of the process; freeing it
+            // before the dataset write aborts inside libiec61850.
             let mmsValue = try MMSValueCodec.encode(value, spec: spec)
             encoded.append(mmsValue)
         }

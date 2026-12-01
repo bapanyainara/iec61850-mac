@@ -91,6 +91,8 @@ int main(int argc, char** argv)
         return 3;
     }
 
+    /* A bare LLN0 is not enough for MMS initiate. Mirror the start of
+     * server_example_dynamic so the association can complete. */
     IedModel* model = IedModel_create("simpleIO");
     if (model == NULL) {
         fprintf(stderr, "kujang_tls_fixture_server: IedModel_create failed\n");
@@ -100,6 +102,8 @@ int main(int argc, char** argv)
     LogicalDevice* logicalDevice = LogicalDevice_create("GenericIO", model);
     LogicalNode* lln0 = LogicalNode_create("LLN0", logicalDevice);
     CDC_ENS_create("Mod", (ModelNode*)lln0, 0);
+    CDC_ENS_create("Health", (ModelNode*)lln0, 0);
+    SettingGroupControlBlock_create(lln0, 1, 1);
 
     IedServer server = IedServer_createWithTlsSupport(model, tls);
     IedServer_start(server, port);
