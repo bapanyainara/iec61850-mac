@@ -29,8 +29,8 @@
 - [x] Log service (LCB, query by time / after entry)
 - [ ] Dynamic datasets (create/delete), dataset write, poll-as-dataset
 - [ ] TLS (mbedTLS) with certificates, pinning, CRL, version bounds
-- [ ] BPF access via ChmodBPF-style permissions: guided setup + detection (helper waits for Developer ID)
-- [ ] GOOSE monitor (observe / subscribe), GoCB via MMS, TAL supervision, CSV
+- [x] BPF access via ChmodBPF-style permissions: guided setup + detection (helper waits for Developer ID)
+- [x] GOOSE monitor (observe / subscribe), GoCB via MMS, TAL supervision, CSV
 - [x] Glossary / learning aids, bundled sample SCL for the viewer
 
 ## v1.0 — "Kujang" · complete workbench

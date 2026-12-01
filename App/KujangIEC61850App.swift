@@ -26,6 +26,7 @@ public final class AppModel {
 
     public let profileStore = ProfileStore()
     public let activity = ActivityLog()
+    public let gooseMonitor = GooseMonitorModel()
     public var activeSession: SessionViewModel?
     /// SCL labels applied to the live browser (FR-096). Kept so the next session inherits them.
     public var sclLabelIndex: SCLLabelIndex?
@@ -105,6 +106,7 @@ struct KujangIEC61850App: App {
                 .environment(appModel)
                 .preferredColorScheme(appModel.effectiveColorScheme)
                 .frame(minWidth: 1100, minHeight: 700)
+                .background(GooseWindowOpener())
         }
         WindowGroup(id: "scl-file", for: URL.self) { $url in
             if let url {
@@ -148,6 +150,12 @@ struct KujangIEC61850App: App {
                     .keyboardShortcut(.return, modifiers: [.command, .shift])
                     .disabled(appModel.activeSession == nil)
             }
+            CommandMenu("Streams") {
+                Button("GOOSE Monitor") {
+                    NotificationCenter.default.post(name: .kujangOpenGooseMonitor, object: nil)
+                }
+                .keyboardShortcut("1", modifiers: .command)
+            }
             CommandMenu("Data") {
                 Button("Export Watch List CSV…") {
                     NotificationCenter.default.post(name: .kujangExportWatchCSV, object: nil)
@@ -181,6 +189,13 @@ struct KujangIEC61850App: App {
                 }
             }
         }
+
+        Window("GOOSE Monitor", id: "goose-monitor") {
+            GooseMonitorView()
+                .environment(appModel)
+                .preferredColorScheme(appModel.effectiveColorScheme)
+                .frame(minWidth: 980, minHeight: 640)
+        }
     }
 }
 
@@ -188,4 +203,20 @@ extension Notification.Name {
     static let kujangExportWatchCSV = Notification.Name("org.kujang.iec61850.export.watch")
     static let kujangExportActivityCSV = Notification.Name("org.kujang.iec61850.export.activity")
     static let kujangExportLogCSV = Notification.Name("org.kujang.iec61850.export.log")
+    static let kujangOpenGooseMonitor = Notification.Name("org.kujang.iec61850.window.goose")
+}
+
+/// Opens the GOOSE monitor from the Streams menu (⌘1). Lives in the main
+/// window so `openWindow` is available.
+private struct GooseWindowOpener: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .onReceive(NotificationCenter.default.publisher(for: .kujangOpenGooseMonitor)) { _ in
+                openWindow(id: "goose-monitor")
+            }
+            .accessibilityHidden(true)
+    }
 }
