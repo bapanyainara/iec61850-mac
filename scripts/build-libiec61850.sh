@@ -61,6 +61,71 @@ if [ "$ACTUAL_SHA" != "$LIB_SHA" ]; then
 fi
 log "libiec61850 $LIB_TAG ($ACTUAL_SHA)"
 
+# --- mbedTLS (FR-113) ----------------------------------------------------
+# Release builds use mbedTLS 3.6 (TLS 1.2 and 1.3). KJ_MBEDTLS=2.28 builds
+# the 2.28 LTS line instead (TLS 1.2 only). KJ_MBEDTLS=off leaves TLS out of
+# the archive; the app expects the TLS symbols, so that switch is only for
+# inspecting a non-TLS library. The unpacked tree lives under .deps so the
+# CI cache (keyed on the lock files and this script) keeps it.
+ensure_mbedtls() {
+    local variant="${KJ_MBEDTLS:-3.6}"
+    local dest_parent="$SUBMODULE/third_party/mbedtls"
+    mkdir -p "$dest_parent"
+    case "$variant" in
+        off)
+            rm -rf "$dest_parent/mbedtls-3.6.0" "$dest_parent/mbedtls-2.28"
+            log "TLS disabled (KJ_MBEDTLS=off)"
+            ;;
+        2.28)
+            rm -rf "$dest_parent/mbedtls-3.6.0"
+            install_mbedtls "$ROOT/Vendor/mbedtls-2.28.lock" "mbedtls-2.28" "$dest_parent/mbedtls-2.28"
+            ;;
+        *)
+            rm -rf "$dest_parent/mbedtls-2.28"
+            install_mbedtls "$ROOT/Vendor/mbedtls.lock" "mbedtls-3.6.0" "$dest_parent/mbedtls-3.6.0"
+            ;;
+    esac
+}
+
+install_mbedtls() {
+    local lock="$1" folder_name="$2" dest="$3"
+    if [ -e "$dest/include/mbedtls/build_info.h" ] || [ -e "$dest/include/mbedtls/version.h" ]; then
+        log "mbedTLS present at $dest"
+        return 0
+    fi
+    local tag sha url cache tarball extract unpacked
+    tag="$(awk 'NR==1{print $1}' "$lock")"
+    sha="$(awk 'NR==2{print $1}' "$lock")"
+    url="$(awk 'NR==3{print $1}' "$lock")"
+    cache="$DEPS/mbedtls-cache"
+    mkdir -p "$cache"
+    tarball="$cache/${folder_name}.tar.gz"
+    if [ ! -f "$tarball" ] || ! (cd "$cache" && echo "$sha  ${folder_name}.tar.gz" | shasum -a 256 -c - >/dev/null 2>&1); then
+        log "downloading mbedTLS $tag"
+        curl -fsSL "$url" -o "$tarball"
+        (cd "$cache" && echo "$sha  ${folder_name}.tar.gz" | shasum -a 256 -c -)
+    fi
+    extract="$cache/extract-$folder_name"
+    rm -rf "$extract"
+    mkdir -p "$extract"
+    tar -xzf "$tarball" -C "$extract"
+    unpacked=""
+    for dir in "$extract"/*; do
+        if [ -d "$dir" ]; then
+            unpacked="$dir"
+            break
+        fi
+    done
+    [ -n "$unpacked" ] || fail "unexpected mbedTLS archive layout for $tag"
+    rm -rf "$cache/$folder_name"
+    mv "$unpacked" "$cache/$folder_name"
+    rm -rf "$extract" "$dest"
+    ln -sfn "$cache/$folder_name" "$dest"
+    log "mbedTLS $tag ready at $dest"
+}
+
+ensure_mbedtls
+
 # --- configure + build ---------------------------------------------------
 mkdir -p "$DEPS"
 
@@ -113,6 +178,12 @@ else
     libtool -static -o "$MERGED_LIB" "${ARCHIVES[@]}"
 fi
 log "merged archives -> $MERGED_LIB"
+if [ "${KJ_MBEDTLS:-3.6}" != "off" ]; then
+    if ! nm "$MERGED_LIB" | grep -q "TLSConfiguration_create"; then
+        fail "mbedTLS was not compiled into the library (TLSConfiguration_create missing)"
+    fi
+    log "TLS symbols present (mbedTLS ${KJ_MBEDTLS:-3.6})"
+fi
 
 # --- assemble headers + module map --------------------------------------
 rm -rf "$XCF_HEADERS"
@@ -148,5 +219,24 @@ mkdir -p "$EXAMPLES_OUT"
 find "$BUILD/examples" -type f -perm -u+x -mindepth 2 -maxdepth 2 \
     -exec cp {} "$EXAMPLES_OUT/" \;
 log "example binaries: $(ls "$EXAMPLES_OUT" | wc -l | tr -d ' ') in $EXAMPLES_OUT"
+
+# TLS 1.2-only fixture for TC-TLS-05. The stock tls_server_example does not
+# take a port or a version cap. Compiled universal, same deployment target.
+if [ "${KJ_MBEDTLS:-3.6}" != "off" ]; then
+    ARCH_FLAGS=()
+    IFS=';' read -ra ARCH_PARTS <<< "$ARCHS"
+    for arch in "${ARCH_PARTS[@]}"; do
+        [ -n "$arch" ] || continue
+        ARCH_FLAGS+=(-arch "$arch")
+    done
+    cc "${ARCH_FLAGS[@]}" -O2 \
+        -mmacosx-version-min="$DEPLOYMENT_TARGET" \
+        -I "$INSTALL/include/libiec61850" \
+        -o "$EXAMPLES_OUT/kujang_tls_fixture_server" \
+        "$ROOT/scripts/kujang_tls_fixture_server.c" \
+        "$MERGED_LIB" \
+        -lsqlite3 -lpthread
+    log "built kujang_tls_fixture_server"
+fi
 
 echo "OK: CIEC61850.xcframework and example servers built."

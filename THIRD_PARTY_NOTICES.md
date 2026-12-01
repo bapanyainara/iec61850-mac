@@ -15,13 +15,16 @@ This application links the following third-party components.
 - Used unmodified, as a git submodule. Kujang IEC 61850 is an independent
   project and is not affiliated with or endorsed by MZ Automation GmbH.
 
-## mbedTLS (optional TLS builds, not linked in v0.1)
+## mbedTLS
 
 - Copyright (c) The Mbed TLS Contributors
 - https://github.com/Mbed-TLS/mbedtls
-- License: Apache-2.0 (or GPL-2.0-or-later dual licensing, depending on
-  release); fetched only by `./scripts/bootstrap.sh --with-tls` (SHA-256
-  pinned in `Vendor/mbedtls.lock`).
+- License: Apache-2.0 (the 3.6 and 2.28 releases used here are Apache-2.0;
+  Apache-2.0 is compatible with GPL-3.0)
+- Release builds link mbedTLS 3.6.0, fetched by `scripts/build-libiec61850.sh`
+  and verified against `Vendor/mbedtls.lock`. `KJ_MBEDTLS=2.28` links 2.28.10
+  instead (`Vendor/mbedtls-2.28.lock`). The sources are compiled into
+  `libhal` and merged into `CIEC61850.xcframework`.
 
 ## Fonts (bundled UI/documentation assets)
 
