@@ -85,7 +85,7 @@ struct GooseSupervisionTests {
         #expect(rows[0][1] == "stateChange")
         #expect(rows[0][2] == "0x03E8")
         #expect(rows[0].contains("LD/LN$GO$gcb1"))
-        #expect(rows[0].contains("1234"))
+        #expect(rows[0].last == "1234 | true")
     }
 
     @Test("MAC addresses parse dashed and colon forms")

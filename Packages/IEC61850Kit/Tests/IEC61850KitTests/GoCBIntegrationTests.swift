@@ -51,22 +51,39 @@ struct GoCBIntegrationTests {
             defer { Task { await client.release() } }
 
             var block = try await client.readGoCB(events)
+            let originallyEnabled = block.goEna
             block.goEna = false
             try await client.writeGoCB(block, mask: .goEna)
-            var disabled = try await client.readGoCB(events)
+            let disabled = try await client.readGoCB(events)
             #expect(disabled.goEna == false)
 
-            disabled.goID = "kujang"
-            try await client.writeGoCB(disabled, mask: .goID)
-            let renamed = try await client.readGoCB(events)
-            #expect(renamed.goID == "kujang")
+            // CONFIG_GOOSE_GOID_WRITABLE is 0 in this libiec61850 build, so the
+            // example server rejects GoID. A successful write is also valid if
+            // a later build turns that flag on.
+            var renamed = disabled
+            renamed.goID = "kujang"
+            do {
+                try await client.writeGoCB(renamed, mask: .goID)
+                let updated = try await client.readGoCB(events)
+                #expect(updated.goID == "kujang")
+                var restore = updated
+                restore.goID = "events"
+                try await client.writeGoCB(restore, mask: .goID)
+            } catch let error as IECError {
+                #expect(error == .accessDenied)
+            }
 
-            var restore = renamed
-            restore.goID = "events"
-            try await client.writeGoCB(restore, mask: .goID)
-            let back = try await client.readGoCB(events)
-            #expect(back.goID == "events")
-            #expect(back.goEna == false)
+            if originallyEnabled {
+                var enabled = disabled
+                enabled.goEna = true
+                do {
+                    try await client.writeGoCB(enabled, mask: .goEna)
+                    #expect(try await client.readGoCB(events).goEna)
+                } catch let error as IECError {
+                    // No usable Ethernet device: the server refuses to enable publishing.
+                    #expect(error == .invalidValue("server rejected the value"))
+                }
+            }
         }
     }
 }
