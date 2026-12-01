@@ -37,7 +37,44 @@
     "Raw Ethernet access is not available" : { "comment" : "GOOSE monitor empty state" },
     "Export CSV…" : { "comment" : "Export GOOSE events" },
     "GoCB via MMS" : { "comment" : "GOOSE control block editor title" },
-    "Enable GOOSE publishing on this GoCB?" : { "comment" : "Confirmation before writing GoEna true" }
+    "Enable GOOSE publishing on this GoCB?" : { "comment" : "Confirmation before writing GoEna true" },
+    "Open SCL File…" : {
+      "comment" : "File menu and welcome. Opens an ICD, CID, IID, SCD, SSD or XML SCL file.",
+      "localizations" : {
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Buka Berkas SCL…" } }
+      }
+    },
+    "Open Sample SCL" : {
+      "comment" : "File menu. Bundled demonstration SCL files."
+    },
+    "Sample SCL" : {
+      "comment" : "Welcome window. Bundled demonstration SCL files.",
+      "localizations" : {
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "SCL Contoh" } }
+      }
+    },
+    "Connect to this IED" : {
+      "comment" : "SCL Communication section. Creates a connection profile from the ConnectedAP address.",
+      "localizations" : {
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Hubungkan ke IED ini" } }
+      }
+    },
+    "Validate with XSD…" : {
+      "comment" : "SCL viewer. User supplies the schema; IEC XSDs are not bundled."
+    },
+    "Use for labels in session" : {
+      "comment" : "SCL viewer. Applies CDC, description, dU and enumerations to the live browser."
+    },
+    "Glossary" : {
+      "comment" : "Help menu. FC, CDC, logical node, TrgOps, OptFlds and control model explanations."
+    },
+    "Tree" : { "comment" : "SCL viewer tab" },
+    "Communication" : { "comment" : "SCL viewer tab. SubNetworks and ConnectedAPs." },
+    "Datasets & control blocks" : { "comment" : "SCL viewer tab" },
+    "Findings" : { "comment" : "SCL viewer tab. Structural and schema validation results." },
+    "Search glossary" : { "comment" : "Glossary window search field" },
+    "English" : { "comment" : "Glossary language" },
+    "Bahasa Indonesia" : { "comment" : "Glossary language" }
   },
   "version" : "1.0"
 }

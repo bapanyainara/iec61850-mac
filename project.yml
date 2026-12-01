@@ -75,6 +75,14 @@ targets:
     platform: macOS
     sources:
       - path: App
+        excludes:
+          - Info.plist
+          - Resources/SampleSCL/**
+      - path: App/Resources/SampleSCL
+        type: folder
+        buildPhase: resources
+    info:
+      path: App/Info.plist
     dependencies:
       - target: IEC61850Kit
     settings:

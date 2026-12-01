@@ -83,6 +83,8 @@ public final class SessionViewModel {
     public private(set) var browserRoots: [BrowserNode] = []
     public private(set) var watchEntries: [WatchEntry] = []
     public var isPolling = true
+    /// Labels from a loaded SCL file (FR-096). Nil until the user chooses "Use for labels in session".
+    public var sclLabels: SCLLabelIndex?
 
     /// Open report subscriptions keyed by RCB reference (FR-043).
     public private(set) var reportEvents: [String: [ReportEvent]] = [:]

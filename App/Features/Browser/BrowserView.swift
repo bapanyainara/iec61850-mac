@@ -235,13 +235,13 @@ private struct BrowserNodeRow: View {
                 Spacer(minLength: 0)
                 FCTag(fc: node.functionalConstraint)
                     .frame(width: BrowserColumn.fc, alignment: .leading)
-                Text(node.mmsType?.label ?? "—")
+                Text(typeLabel)
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(Color.naraTextSecondary)
                     .frame(width: BrowserColumn.type, alignment: .leading)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .help("MMS type: \(node.mmsType?.label ?? "unknown")")
+                    .help(typeHelp)
                 valueCell
                     .frame(width: BrowserColumn.value, alignment: .leading)
                 qualityCell
@@ -418,9 +418,27 @@ private struct BrowserNodeRow: View {
         }
     }
 
+    private var typeLabel: String {
+        if let cdc = sclAnnotation?.cdc, !cdc.isEmpty { return cdc }
+        return node.mmsType?.label ?? "—"
+    }
+
+    private var typeHelp: String {
+        var parts: [String] = []
+        if let cdc = sclAnnotation?.cdc { parts.append("CDC \(cdc)") }
+        if let type = node.mmsType?.label { parts.append("MMS type \(type)") }
+        if let desc = sclAnnotation?.description { parts.append(desc) }
+        if let du = sclAnnotation?.dU { parts.append(du) }
+        return parts.isEmpty ? "Type" : parts.joined(separator: " · ")
+    }
+
+    private var sclAnnotation: SCLAnnotation? {
+        session.sclLabels?.annotation(for: node.reference)
+    }
+
     private var a11yLabel: String {
         let fc = node.functionalConstraint?.rawValue ?? "none"
-        let type = node.mmsType?.label ?? "unknown"
+        let type = typeLabel
         return "\(node.name), FC \(fc), type \(type)"
     }
 
