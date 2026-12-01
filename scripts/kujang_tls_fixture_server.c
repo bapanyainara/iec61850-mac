@@ -85,6 +85,10 @@ int main(int argc, char** argv)
     TLSConfiguration_setChainValidation(tls, false);
     TLSConfiguration_setAllowOnlyKnownCertificates(tls, false);
     TLSConfiguration_setEventHandler(tls, security_event, NULL);
+    /* mbedtls 3.6's default list leads with TLS 1.3 suites. When the
+     * maximum version is TLS 1.2, offer a 1.2 suite explicitly. */
+    TLSConfiguration_clearCipherSuiteList(tls);
+    TLSConfiguration_addCipherSuite(tls, 0xC02F); /* ECDHE_RSA_WITH_AES_128_GCM_SHA256 */
     if (strcmp(maxTLS, "1.3") == 0) {
         TLSConfiguration_setMinTlsVersion(tls, TLS_VERSION_TLS_1_2);
         TLSConfiguration_setMaxTlsVersion(tls, TLS_VERSION_TLS_1_3);
