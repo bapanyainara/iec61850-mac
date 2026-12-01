@@ -93,6 +93,8 @@ public final class SessionViewModel {
     /// Association-specific datasets created in this session (`@Name`).
     /// They do not appear in the server directory.
     private var associationDataSetReferences: [String] = []
+    /// Labels from a loaded SCL file (FR-096). Nil until the user chooses "Use for labels in session".
+    public var sclLabels: SCLLabelIndex?
 
     /// Open report subscriptions keyed by RCB reference (FR-043).
     public private(set) var reportEvents: [String: [ReportEvent]] = [:]

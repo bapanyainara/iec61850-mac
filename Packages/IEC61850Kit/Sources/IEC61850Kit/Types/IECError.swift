@@ -105,6 +105,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
     case cancelled
     /// TLS configuration or a security event surfaced as a failed call (FR-110, FR-111).
     case tls(TLSSecurityEvent)
+    /// Structural or schema findings from an SCL file (FR-092, FR-093, SAD §10).
+    case scl([SCLFinding])
 
     public var description: String {
         switch self {
@@ -127,6 +129,8 @@ public enum IECError: Error, Sendable, Hashable, LocalizedError, CustomStringCon
         case .clientError(let code, let name): "\(name) (code \(code))"
         case .cancelled: "The operation was cancelled."
         case .tls(let event): event.message
+        case .scl(let findings):
+            "SCL: \(findings.count) finding\(findings.count == 1 ? "" : "s")"
         }
     }
 
