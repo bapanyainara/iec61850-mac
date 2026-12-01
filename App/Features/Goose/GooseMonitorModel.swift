@@ -10,7 +10,7 @@ import IEC61850Kit
 
 @MainActor
 @Observable
-final class GooseMonitorModel {
+public final class GooseMonitorModel {
     private let monitor = GooseMonitor()
 
     var interfaceName = ""

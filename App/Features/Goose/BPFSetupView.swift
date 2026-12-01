@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import IEC61850Kit
 
 struct BPFSetupView: View {
     var access: RawEthernetAccess
