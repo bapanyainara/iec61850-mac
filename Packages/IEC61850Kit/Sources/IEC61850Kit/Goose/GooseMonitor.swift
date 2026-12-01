@@ -13,6 +13,19 @@ import CIEC61850
 import CIEC61850Shim
 import Foundation
 
+/// The C receiver is not `Sendable`. A box with `nonisolated(unsafe)` storage
+/// lets `deinit` stop it; actor jobs are the only other callers.
+final class GooseReceiverBox: @unchecked Sendable {
+    nonisolated(unsafe) var receiver: OpaquePointer?
+
+    func stopAndDestroy() {
+        guard let receiver else { return }
+        self.receiver = nil
+        GooseReceiver_stop(receiver)
+        GooseReceiver_destroy(receiver)
+    }
+}
+
 /// Lock-protected queue between the GOOSE callback thread and the actor.
 final class GooseInbox: @unchecked Sendable {
     private let lock = NSLock()
@@ -127,7 +140,7 @@ public actor GooseMonitor {
     private let updatesContinuation: AsyncStream<Void>.Continuation
     /// Owned by `callbackBox`. The GOOSE thread appends; this actor drains.
     private let callbackBox: GooseCallbackBox
-    private var receiver: OpaquePointer?
+    private let receiverBox = GooseReceiverBox()
     private var supervisor = GooseTALSupervisor()
     private var pumpTask: Task<Void, Never>?
     private var capturing = false
@@ -148,12 +161,8 @@ public actor GooseMonitor {
     deinit {
         pumpTask?.cancel()
         updatesContinuation.finish()
-        // Stop joins the receiver thread before the subscriber objects are freed,
-        // so no callback runs against the box after this returns.
-        if let receiver {
-            GooseReceiver_stop(receiver)
-            GooseReceiver_destroy(receiver)
-        }
+        // Stop joins the receiver thread while `callbackBox` is still alive.
+        receiverBox.stopAndDestroy()
     }
 
     // MARK: - Access (FR-070, FR-124)
@@ -190,7 +199,7 @@ public actor GooseMonitor {
     public func startCapture(on interfaceName: String) throws {
         let trimmed = interfaceName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw GooseError.emptyInterface }
-        guard let receiver else { throw GooseError.notArmed }
+        guard let receiver = receiverBox.receiver else { throw GooseError.notArmed }
         if capturing { throw GooseError.alreadyCapturing }
         simulatedNowMs = nil
         trimmed.withCString { GooseReceiver_setInterfaceId(receiver, $0) }
@@ -208,7 +217,7 @@ public actor GooseMonitor {
     }
 
     public func stopCapture() {
-        guard let receiver else {
+        guard let receiver = receiverBox.receiver else {
             capturing = false
             return
         }
@@ -222,7 +231,7 @@ public actor GooseMonitor {
 
     /// Parses one complete Ethernet frame on this actor. `nowMs` is the TAL clock.
     public func inject(_ packet: Data, nowMs: Int64) throws {
-        guard let receiver else { throw GooseError.notArmed }
+        guard let receiver = receiverBox.receiver else { throw GooseError.notArmed }
         ensurePump()
         simulatedNowMs = nowMs
         var bytes = [UInt8](packet)
@@ -297,7 +306,7 @@ public actor GooseMonitor {
         guard let created = GooseReceiver_createEx(nil) else {
             throw GooseError.receiverFailed("GooseReceiver_createEx returned nil")
         }
-        receiver = created
+        receiverBox.receiver = created
         let parameter = Unmanaged.passUnretained(callbackBox).toOpaque()
         switch mode {
         case .observeAll:
@@ -343,11 +352,7 @@ public actor GooseMonitor {
     }
 
     private func destroyReceiver() {
-        if let receiver {
-            GooseReceiver_stop(receiver)
-            GooseReceiver_destroy(receiver)
-            self.receiver = nil
-        }
+        receiverBox.stopAndDestroy()
         capturing = false
     }
 
