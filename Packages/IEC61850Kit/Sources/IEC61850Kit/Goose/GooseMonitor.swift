@@ -92,7 +92,7 @@ enum GooseFrameDecoder {
         case CIEC61850.GOOSE_PARSE_ERROR_TYPE_MISMATCH: .typeMismatch
         case CIEC61850.GOOSE_PARSE_ERROR_LENGTH_MISMATCH: .lengthMismatch
         case CIEC61850.GOOSE_PARSE_ERROR_INVALID_PADDING: .invalidPadding
-        @unknown default: .other
+        default: .other
         }
     }
 }

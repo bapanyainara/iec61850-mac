@@ -87,7 +87,7 @@ public struct RawEthernetProbe: Sendable, Hashable {
         var count = Int32(64)
         var groups = [gid_t](repeating: 0, count: Int(count))
         let result = groups.withUnsafeMutableBufferPointer { buffer in
-            getgrouplist(name, getgid(), buffer.baseAddress, &count)
+            getgrouplist(name, Int32(getgid()), buffer.baseAddress, &count)
         }
         let limit = min(Int(count), groups.count)
         guard result == 0 || count > 0 else { return false }
