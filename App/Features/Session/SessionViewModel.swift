@@ -259,6 +259,14 @@ public final class SessionViewModel {
                         kind: .bufferedRCB
                     ))
                 }
+                let goCBs = (try? await client.gooseControlBlocks(of: node.reference)) ?? []
+                children += goCBs.map { name in
+                    BrowserNode(model: ModelNode(
+                        name: name,
+                        reference: node.reference + "." + name,
+                        kind: .goCB
+                    ))
+                }
                 node.children = children
             case .dataObject:
                 let attributes = try await perform("directory", reference: node.reference) {

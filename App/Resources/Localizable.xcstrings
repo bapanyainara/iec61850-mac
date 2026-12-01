@@ -27,6 +27,17 @@
     "Built on libiec61850 by MZ Automation · GPL-3.0" : {
       "comment" : "Welcome window footer"
     },
+    "GOOSE Monitor" : { "comment" : "Streams menu. Opens the GOOSE window." },
+    "Streams" : { "comment" : "Menu title for GOOSE and SV" },
+    "Observe all" : { "comment" : "GOOSE capture mode" },
+    "Subscribed" : { "comment" : "GOOSE capture mode" },
+    "BPF ready" : { "comment" : "Raw Ethernet access chip" },
+    "No raw access" : { "comment" : "Raw Ethernet access chip" },
+    "Set up BPF access…" : { "comment" : "Opens the ChmodBPF-style instructions" },
+    "Raw Ethernet access is not available" : { "comment" : "GOOSE monitor empty state" },
+    "Export CSV…" : { "comment" : "Export GOOSE events" },
+    "GoCB via MMS" : { "comment" : "GOOSE control block editor title" },
+    "Enable GOOSE publishing on this GoCB?" : { "comment" : "Confirmation before writing GoEna true" },
     "Open SCL File…" : {
       "comment" : "File menu and welcome. Opens an ICD, CID, IID, SCD, SSD or XML SCL file.",
       "localizations" : {
