@@ -249,7 +249,25 @@ struct WriteValueEditor: View {
 
     @ViewBuilder
     private func integerControl(unsigned: Bool) -> some View {
-        HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            if let members = session.sclLabels?.annotation(for: node.reference)?.enumeration, !members.isEmpty {
+                Picker("Enumeration", selection: Binding(
+                    get: { Int(unsigned ? uintText : intText) ?? members[0].ordinal },
+                    set: { value in
+                        if unsigned {
+                            uintText = String(value)
+                        } else {
+                            intText = String(value)
+                        }
+                    }
+                )) {
+                    ForEach(members) { member in
+                        Text("\(member.ordinal) · \(member.text)").tag(member.ordinal)
+                    }
+                }
+                .accessibilityLabel("Enumeration for \(node.name)")
+            }
+            HStack(spacing: 6) {
             TextField("Value", text: unsigned ? $uintText : $intText)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 140)
@@ -269,6 +287,7 @@ struct WriteValueEditor: View {
                 )
                 .labelsHidden()
                 .controlSize(.small)
+            }
             }
         }
     }

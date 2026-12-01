@@ -1,8 +1,6 @@
 // WelcomeView.swift — welcome / launchpad window (UI-UX-SPEC §4.1,
-// FR-121): brand column with app icon, title, version, New Connection and
-// Profiles buttons plus docs links; recents list on the right; footer.
-// The "Open SCL File…" button is intentionally hidden for v0.1 (the SCL
-// viewer ships in v0.2, see UI-UX-SPEC §4.9).
+// FR-121): brand column with app icon, title, version, New Connection,
+// Open SCL File… and docs links; recents list on the right; footer.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 The Kujang IEC 61850 contributors
@@ -88,6 +86,33 @@ struct WelcomeView: View {
                 .tint(Color.naraLavenderMid)
                 .help("Open the connection manager")
                 .accessibilityLabel("Profiles")
+
+                Button {
+                    NotificationCenter.default.post(name: .kujangOpenSCLPanel, object: nil)
+                } label: {
+                    Label("Open SCL File…", systemImage: "doc.text")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.naraLavenderMid)
+                .help("Open an ICD, CID, IID, SCD or SSD file")
+                .accessibilityLabel("Open SCL File")
+
+                if !SCLFileActions.sampleFiles().isEmpty {
+                    Menu {
+                        ForEach(SCLFileActions.sampleFiles(), id: \.path) { url in
+                            Button(url.lastPathComponent) {
+                                SCLLaunchQueue.pending.append(url)
+                                NotificationCenter.default.post(name: .kujangOpenSCLFiles, object: [url])
+                            }
+                        }
+                    } label: {
+                        Label("Sample SCL", systemImage: "books.vertical")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .help("Open a bundled demonstration SCL file")
+                    .accessibilityLabel("Sample SCL")
+                }
             }
             Spacer(minLength: 12)
             linksColumn

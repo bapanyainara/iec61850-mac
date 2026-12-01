@@ -346,6 +346,7 @@ struct ReportsView: View {
                 }
                 .controlSize(.small)
                 .accessibilityLabel("\(label) (\(code))")
+                .help(IECGlossary.triggerOption(code: code)?.summary(languageCode: IECGlossary.preferredLanguageCode()) ?? label)
             }
         }
     }
@@ -383,6 +384,7 @@ struct ReportsView: View {
                 }
                 .controlSize(.small)
                 .accessibilityLabel("\(label) (\(code))")
+                .help(IECGlossary.optionalField(code: code)?.summary(languageCode: IECGlossary.preferredLanguageCode()) ?? label)
             }
         }
     }
