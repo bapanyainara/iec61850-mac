@@ -25,6 +25,7 @@ open class IECCallbackBox {
     open func commandTerminationReceived(_ control: OpaquePointer?) {}
     open func genericServiceCompleted(invokeId: UInt32, error: IedClientError) {}
     open func tlsEvent(level: TLSEventLevel, code: Int32, message: String) {}
+    open func gooseReceived(_ subscriber: OpaquePointer?) {}
 }
 
 // MARK: - Connection state changed
@@ -123,3 +124,18 @@ public func kujangTLSEvent(
 
 /// C function-pointer type for TLSConfiguration_setEventHandler.
 public let kujangTLSEventHandler: TLSConfiguration_EventHandler = kujangTLSEvent
+
+// MARK: - GOOSE listener (receiver thread)
+
+@_cdecl("kujang_goose_listener")
+public func kujangGooseListener(
+    _ subscriber: OpaquePointer?,
+    _ parameter: UnsafeMutableRawPointer?
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .gooseReceived(subscriber)
+}
+
+/// C function-pointer type for GooseSubscriber_setListener.
+public let kujangGooseListenerHandler: GooseListener = kujangGooseListener
