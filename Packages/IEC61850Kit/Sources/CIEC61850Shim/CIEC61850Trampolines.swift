@@ -1,0 +1,104 @@
+// CIEC61850Trampolines.swift — plain @convention(c) trampolines handed to
+// libiec61850 as callback function pointers.
+//
+// Every trampoline only does three things, in order (SAD §5.2):
+//   1. unwrap the Unmanaged box passed as `parameter`,
+//   2. forward to the box protocol method (the box copies C data into
+//      Sendable Swift values inside the callback, then returns),
+//   3. return immediately — never block a libiec61850 thread.
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+import CIEC61850
+
+/// Receives libiec61850 callbacks. Concrete boxes are confined to the owning
+/// connection actor; trampolines call them on libiec61850 threads, so
+/// implementations must only convert data and yield to continuations.
+/// (A class, not a protocol: trampolines wrap boxes in `Unmanaged`.)
+open class IECCallbackBox {
+    public init() {}
+
+    open func connectionStateChanged(_ connection: OpaquePointer?, newState: IedConnectionState) {}
+    open func connectionClosed(_ connection: OpaquePointer?) {}
+    open func reportReceived(_ report: OpaquePointer?) {}
+    open func commandTerminationReceived(_ control: OpaquePointer?) {}
+    open func genericServiceCompleted(invokeId: UInt32, error: IedClientError) {}
+}
+
+// MARK: - Connection state changed
+
+@_cdecl("kujang_connection_state_changed")
+public func kujangConnectionStateChanged(
+    _ parameter: UnsafeMutableRawPointer?,
+    _ connection: OpaquePointer?,
+    _ newState: IedConnectionState
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .connectionStateChanged(connection, newState: newState)
+}
+
+/// C function-pointer type for IedConnection_installStateChangedHandler.
+public let kujangConnectionStateChangedHandler: IedConnection_StateChangedHandler = kujangConnectionStateChanged
+
+// MARK: - Connection closed (unexpected loss)
+
+@_cdecl("kujang_connection_closed")
+public func kujangConnectionClosed(
+    _ parameter: UnsafeMutableRawPointer?,
+    _ connection: OpaquePointer?
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .connectionClosed(connection)
+}
+
+/// C function-pointer type for IedConnection_installConnectionClosedHandler.
+public let kujangConnectionClosedHandler: IedConnectionClosedHandler = kujangConnectionClosed
+
+// MARK: - Report (InformationReport received)
+
+@_cdecl("kujang_report_received")
+public func kujangReportReceived(
+    _ parameter: UnsafeMutableRawPointer?,
+    _ report: OpaquePointer?
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .reportReceived(report)
+}
+
+/// C function-pointer type for IedConnection_installReportHandler.
+public let kujangReportCallback: ReportCallbackFunction = kujangReportReceived
+
+// MARK: - CommandTermination (enhanced-security controls)
+
+@_cdecl("kujang_command_termination")
+public func kujangCommandTermination(
+    _ parameter: UnsafeMutableRawPointer?,
+    _ control: OpaquePointer?
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .commandTerminationReceived(control)
+}
+
+/// C function-pointer type for ControlObjectClient_setCommandTerminationHandler.
+public let kujangCommandTerminationHandler: CommandTerminationHandler = kujangCommandTermination
+
+// MARK: - Generic service (async completion)
+
+@_cdecl("kujang_generic_service")
+public func kujangGenericService(
+    _ invokeId: UInt32,
+    _ parameter: UnsafeMutableRawPointer?,
+    _ error: IedClientError
+) {
+    guard let parameter else { return }
+    Unmanaged<IECCallbackBox>.fromOpaque(parameter).takeUnretainedValue()
+        .genericServiceCompleted(invokeId: invokeId, error: error)
+}
+
+/// C function-pointer type for the generic service handler.
+public let kujangGenericServiceHandler: IedConnection_GenericServiceHandler = kujangGenericService

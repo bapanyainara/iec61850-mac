@@ -1,0 +1,118 @@
+# Kujang IEC 61850 — Xcode project definition (XcodeGen).
+# Regenerate with: make project  (requires XcodeGen, see scripts/bootstrap.sh)
+#
+# ADR-010: the app target does NOT use Xcode's SPM integration. IEC61850Kit is
+# compiled as a static framework target from the same sources that
+# Packages/IEC61850Kit ships, linking Frameworks/CIEC61850.xcframework
+# directly. Rationale: a single, robust build path for xcodebuild/CI, and
+# `swift test --package-path Packages/IEC61850Kit` remains the canonical way
+# to run the package tests. See docs/SAD.md §14.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+name: KujangIEC61850
+options:
+  bundleIdPrefix: org.kujang
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    # Macro plugin servers (e.g. @Observable) run inside sandbox-exec by
+    # default; some restricted environments deny nested sandboxes.
+    OTHER_SWIFT_FLAGS: "$(inherited) -disable-sandbox"
+    ENABLE_TESTABILITY: YES
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    # Ad-hoc signing: the project has no Apple developer account yet (SAD §11).
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+
+targets:
+  CIEC61850Shim:
+    type: framework
+    platform: macOS
+    sources:
+      - path: Packages/IEC61850Kit/Sources/CIEC61850Shim
+    dependencies:
+      - framework: Frameworks/CIEC61850.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.kujang.CIEC61850Shim
+        PRODUCT_NAME: CIEC61850Shim
+        MACH_O_TYPE: staticlib
+        DEFINES_MODULE: YES
+        MODULEMAP_FILE: ""
+        GENERATE_INFOPLIST_FILE: YES
+
+  IEC61850Kit:
+    type: framework
+    platform: macOS
+    sources:
+      - path: Packages/IEC61850Kit/Sources/IEC61850Kit
+    dependencies:
+      - target: CIEC61850Shim
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.kujang.IEC61850Kit
+        PRODUCT_NAME: IEC61850Kit
+        MACH_O_TYPE: staticlib
+        DEFINES_MODULE: YES
+        MODULEMAP_FILE: ""
+        GENERATE_INFOPLIST_FILE: YES
+
+  KujangIEC61850:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - target: IEC61850Kit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.kujang.iec61850
+        PRODUCT_NAME: Kujang IEC 61850
+        PRODUCT_MODULE_NAME: KujangIEC61850
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright (c) 2026 The Kujang IEC 61850 contributors"
+        INFOPLIST_KEY_NSMainStoryboardFile: ""
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Kujang IEC 61850 connects to IEC 61850 devices (IEDs) on your local network over MMS (TCP port 102)."
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+    scheme:
+      name: KujangIEC61850
+      testTargets:
+        - KujangIEC61850Tests
+      gatherCoverageData: true
+
+  KujangIEC61850Tests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+      # Logic-only app sources compiled into the test module (unhosted tests:
+      # runnable via xcodebuild test AND xcrun xctest without a host app).
+      - path: App/Support/CSVWriter.swift
+      - path: App/Support/StaleDetector.swift
+      - path: App/Support/AppEnvironment.swift
+      - path: App/Features/Connections/ProfileStore.swift
+    dependencies:
+      - target: IEC61850Kit
+      - target: CIEC61850Shim
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.kujang.iec61850.tests
+        PRODUCT_NAME: KujangIEC61850Tests
+        PRODUCT_MODULE_NAME: KujangIEC61850Tests
+        GENERATE_INFOPLIST_FILE: YES

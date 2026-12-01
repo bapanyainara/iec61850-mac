@@ -52,7 +52,7 @@ In scope: `IEC61850Kit`, the macOS app, the BPF helper, build scripts, packaging
 Ports/arguments of examples that are not configurable on the command line are used as provided; where an example hard-codes port 102, the CI step uses `sudo` or the test is marked lab-only. (OQ-14, binding the future simulator to port 102, is deferred with the simulator.)
 
 ### 3.2 Machines
-- CI: GitHub-hosted `macos-14` and `macos-15` runners.
+- CI: GitHub-hosted `macos-15` runners (`macos-14` retired by GitHub in Nov 2026).
 - Lab: one Apple Silicon Mac (M-series, macOS 15) and one Intel Mac (macOS 14) with USB/Thunderbolt Ethernet adapters; managed switch with VLAN support and port mirroring.
 
 ### 3.3 Test data

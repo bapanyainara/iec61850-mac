@@ -418,7 +418,7 @@ flowchart LR
     tag[tag v*] --> rel[release.yml: archive, ad-hoc sign,<br/>DMG, SHA-256, GitHub Release]
 ```
 
-- Runners: `macos-14` and `macos-15` (both architectures where available; universal build verified with `lipo -info`).
+- Runners: `macos-15` (`macos-14` was retired by GitHub in Nov 2026 — runs were cancelled with "configuration not supported"). The deployment target stays macOS 14; universal build verified with `lipo -info`.
 - Cache: `.deps/` keyed on `Vendor/*.lock` + script hash.
 - Integration tests run example servers on high ports (e.g. `server_example_basic_io 10102`) in background steps; GOOSE/SV tests that need BPF run only where the runner permits `sudo` (GitHub-hosted macOS runners allow passwordless sudo) and otherwise are skipped with a visible notice. **[OQ-17: confirm BPF behaviour on hosted runners in first CI iteration]**
 - `release.yml` needs no secrets in Stage 1. Developer ID / notarization steps are present but disabled until a Kujang-owned account exists; their secrets will live only in a protected, tag-triggered environment.
@@ -442,6 +442,8 @@ flowchart LR
 | ADR-008 | Two editions from one source tree: Direct (DMG, full features) and App Store (sandboxed, no helper/BPF, no L2 GOOSE/SV), selected by `KUJANG_APPSTORE` | Accepted (App Store edition future) |
 | ADR-006 | mbedTLS 3.6 for release builds | Proposed **[OQ-10]** |
 | ADR-007 | Shared `NaraPastel` Swift package across Kujang apps | Proposed |
+| ADR-009 | C callbacks are bridged with Swift `@_cdecl` trampolines in `CIEC61850Shim` instead of a C helper file: SPM cannot cleanly expose a binary target's Clang module to a dependent C target in the same package, and `@_cdecl` functions with C-compatible signatures are assignable to libiec61850 handler typedefs directly. Trampolines only unwrap the box, forward, and return (SAD §5.2 invariant preserved). | Accepted (implemented; replaces the "Kujang C trampolines" sketch in §4.3) |
+| ADR-010 | The Xcode app target does **not** use Xcode's SPM integration. `Packages/IEC61850Kit` stays a normal SPM package (tests run via `swift test`), while the Xcode project compiles the same sources as two static framework targets (`CIEC61850Shim`, `IEC61850Kit`) that link `Frameworks/CIEC61850.xcframework` directly. Rationale: one deterministic `xcodebuild` path for CI/DMG, and local-package SPM resolution proved fragile across Xcode versions. | Accepted (implemented) |
 
 ## 15. Open questions
 OQ-16 (installed artefact layout on macOS), OQ-17 (BPF on hosted runners), OQ-20 (`SMAppService` with ad-hoc signing), plus OQ-5, OQ-10 referenced above and PRD OQ-18/19 (App Store licensing). OQ-1 and OQ-2 were resolved on 2026-11-30.
