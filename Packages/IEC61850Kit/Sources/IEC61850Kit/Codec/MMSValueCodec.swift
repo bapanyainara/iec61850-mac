@@ -179,9 +179,13 @@ public enum MMSValueCodec {
                 MmsValue_setFloat(mmsValue, asFloat)
             }
         case CIEC61850.MMS_BIT_STRING:
-            let size = spec.map { Int($0.pointee.typeSpec.bitString) }
-                ?? type.map(Self.bitStringSize)
-                ?? Int(MmsValue_getBitStringSize(mmsValue))
+            // A negative specification size is libiec61850's fixed length
+            // (TrgOps is -6). The number of significant bits is the absolute value.
+            let size = abs(
+                spec.map { Int($0.pointee.typeSpec.bitString) }
+                    ?? type.map(Self.bitStringSize)
+                    ?? Int(MmsValue_getBitStringSize(mmsValue))
+            )
             guard case .bitString(let bits) = value else {
                 throw typeMismatch(expected: "BIT-STRING(\(size))", got: value)
             }
