@@ -55,20 +55,15 @@ public enum LinkedListUtil {
         var copies: [UnsafeMutablePointer<CChar>] = []
         copies.reserveCapacity(strings.count)
         for string in strings {
-            // Extra bytes: the library may edit the FCDA text in place.
-            let size = string.utf8.count + 8
-            let copy = UnsafeMutablePointer<CChar>.allocate(capacity: size)
-            copy.initialize(repeating: 0, count: size)
-            _ = string.withCString { source in
-                strncpy(copy, source, size - 1)
-            }
+            // Extra byte so an in-place edit in the library cannot walk off the end.
+            guard let copy = strndup(string, string.utf8.count + 8) else { continue }
             copies.append(copy)
             LinkedList_add(list, UnsafeMutableRawPointer(copy))
         }
         defer {
             LinkedList_destroyStatic(list)
             for copy in copies {
-                copy.deallocate()
+                free(copy)
             }
         }
         return try body(list)

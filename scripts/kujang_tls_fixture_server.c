@@ -25,6 +25,15 @@
 
 static volatile sig_atomic_t running = 1;
 
+static void
+security_event(void* parameter, TLSEventLevel level, int code, const char* message, TLSConnection connection)
+{
+    (void)parameter;
+    (void)connection;
+    fprintf(stderr, "fixture tls event level=%d code=%d %s\n", (int)level, code, message != NULL ? message : "");
+    fflush(stderr);
+}
+
 static void on_signal(int signalId)
 {
     (void)signalId;
@@ -75,6 +84,7 @@ int main(int argc, char** argv)
     /* The fixture checks the client's version bound, not its certificate. */
     TLSConfiguration_setChainValidation(tls, false);
     TLSConfiguration_setAllowOnlyKnownCertificates(tls, false);
+    TLSConfiguration_setEventHandler(tls, security_event, NULL);
     if (strcmp(maxTLS, "1.3") == 0) {
         TLSConfiguration_setMinTlsVersion(tls, TLS_VERSION_TLS_1_2);
         TLSConfiguration_setMaxTlsVersion(tls, TLS_VERSION_TLS_1_3);

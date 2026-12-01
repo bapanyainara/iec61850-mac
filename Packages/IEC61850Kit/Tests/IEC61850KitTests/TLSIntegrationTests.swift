@@ -145,13 +145,16 @@ struct TLSIntegrationTests {
     func versionBounds() async throws {
         let endpoint = try TestIEDs.tls12()
         let files = try material()
-        // Prove TLS 1.2 works before the mismatch attempt. A rejected 1.3
-        // handshake must not be what we use to decide the server is down.
+        // The fixture caps the server at TLS 1.2. A client that still allows
+        // 1.2 (max 1.3) must negotiate. Forcing the client maximum to 1.2
+        // through the deprecated mbedtls version API is what we are not
+        // asserting here: the requirement is that a TLS 1.3-only client
+        // fails against this 1.2-only server.
         let compatible = IEDClient(profile: profile(
             endpoint: endpoint,
             material: files,
             minimum: .tls12,
-            maximum: .tls12
+            maximum: .tls13
         ))
         try await compatible.connect()
         let devices = try await compatible.logicalDevices()

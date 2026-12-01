@@ -47,7 +47,11 @@ struct DynamicDatasetIntegrationTests {
             let suffix = String(UUID().uuidString.prefix(4))
             let reference = "simpleIOGenericIO/LLN0.KjWr\(suffix)"
             let members = ["\(vendor)[DC]", "\(stVal)[ST]"]
+            fputs("TC-DS-03 create \(reference)\n", stderr)
+            fflush(stderr)
             try await client.createDataSet(reference, members: members)
+            fputs("TC-DS-03 write\n", stderr)
+            fflush(stderr)
             do {
                 let results = try await client.writeDataSet(reference, values: [replacement, .boolean(true)])
                 #expect(results.count == 2)
@@ -76,7 +80,11 @@ struct DynamicDatasetIntegrationTests {
             #expect(sample.count == 2, "Events dataset must have members to copy")
 
             let before = try await client.rcbValues(urcb)
+            fputs("TC-DS-04 create \(persistent)\n", stderr)
+            fflush(stderr)
             try await client.createDataSet(persistent, members: sample)
+            fputs("TC-DS-04 create \(association)\n", stderr)
+            fflush(stderr)
             try await client.createDataSet(association, members: sample)
             do {
                 let (persistentMembers, persistentDeletable) = try await client.dataSetDirectory(persistent)
