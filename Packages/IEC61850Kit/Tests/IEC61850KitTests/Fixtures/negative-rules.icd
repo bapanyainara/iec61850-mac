@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (c) 2026 The Kujang IEC 61850 contributors
+
+  Original demonstration SCL for Kujang IEC 61850. Fictional bay
+  "DemoSub". Not copied from a vendor or from libiec61850.
+-->
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL">
+  <Header id="NegativeRules"/>
+  <IED name="BadIED">
+    <AccessPoint name="AP1">
+      <Server>
+        <LDevice inst="LD0">
+          <LN0 lnClass="LLN0" inst="" lnType="LLN0_MISSING">
+            <DataSet name="DS1">
+              <FCDA ldInst="LD0" prefix="" lnClass="XCBR" lnInst="1" doName="NoSuchDO" daName="stVal" fc="ST"/>
+            </DataSet>
+            <ReportControl name="RCB1" datSet="MissingDS" confRev="1" buffered="false"/>
+            <GSEControl name="gcb1" datSet="DS1" appID="g1" confRev="1" type="GOOSE"/>
+          </LN0>
+          <LN prefix="" lnClass="XCBR" inst="1" lnType="XCBR_T"/>
+          <LN prefix="" lnClass="XCBR" inst="1" lnType="XCBR_T"/>
+        </LDevice>
+      </Server>
+    </AccessPoint>
+  </IED>
+  <DataTypeTemplates>
+    <LNodeType id="XCBR_T" lnClass="XCBR">
+      <DO name="Pos" type="MISSING_DOTYPE"/>
+    </LNodeType>
+  </DataTypeTemplates>
+</SCL>
