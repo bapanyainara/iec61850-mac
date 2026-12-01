@@ -139,10 +139,32 @@ public extension IEDClient {
             return parsed
         }
 
-        var encoded: [OpaquePointer] = []
-        encoded.reserveCapacity(values.count)
-        defer { encoded.forEach { MmsValue_delete($0) } }
-        for (value, member) in zip(values, parsed) {
+        // Update the values the server just returned, then write those
+        // elements. Fresh MmsValues from the codec are not what this service
+        // expects, and freeing them after the call aborts the process.
+        var readError = CIEC61850.IED_ERROR_OK
+        let dataSet = reference.withCString { ref in
+            IedConnection_readDataSetValues(connection, &readError, ref, nil)
+        }
+        if readError != CIEC61850.IED_ERROR_OK {
+            throw IECError.from(readError)
+        }
+        guard let dataSet else {
+            throw IECError.unexpectedValueReceived
+        }
+        defer { ClientDataSet_destroy(dataSet) }
+        guard let array = ClientDataSet_getValues(dataSet) else {
+            throw IECError.unexpectedValueReceived
+        }
+        let count = Int(MmsValue_getArraySize(array))
+        guard count == values.count else {
+            throw IECError.invalidValue("The dataset returned \(count) values for \(values.count) members.")
+        }
+        for (index, pair) in zip(values, parsed).enumerated() {
+            let (value, member) = pair
+            guard let element = MmsValue_getElement(array, Int32(index)) else {
+                throw IECError.unexpectedValueReceived
+            }
             var specError = CIEC61850.IED_ERROR_OK
             let spec = member.objectReference.withCString { ref in
                 IedConnection_getVariableSpecification(
@@ -152,19 +174,16 @@ public extension IEDClient {
             if specError != CIEC61850.IED_ERROR_OK {
                 throw IECError.from(specError)
             }
-            // The specification is intentionally not destroyed here. The same
-            // call in `write` keeps it for the life of the process; freeing it
-            // before the dataset write aborts inside libiec61850.
-            let mmsValue = try MMSValueCodec.encode(value, spec: spec)
-            encoded.append(mmsValue)
+            try MMSValueCodec.overwrite(element, with: value, spec: spec)
         }
 
         guard let list = LinkedList_create() else {
             throw IECError.invalidArgument
         }
         defer { LinkedList_destroyStatic(list) }
-        for value in encoded {
-            LinkedList_add(list, UnsafeMutableRawPointer(value))
+        for index in 0..<count {
+            guard let element = MmsValue_getElement(array, Int32(index)) else { continue }
+            LinkedList_add(list, UnsafeMutableRawPointer(element))
         }
 
         var error = CIEC61850.IED_ERROR_OK

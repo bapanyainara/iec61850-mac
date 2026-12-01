@@ -98,21 +98,20 @@ struct DynamicDatasetIntegrationTests {
                 reserved.resv = true
                 reserved.rptEna = false
                 try await client.apply(reserved, mask: [.resv, .rptEna])
-                var pointed = reserved
-                pointed.dataSetReference = persistent
-                try await client.apply(pointed, mask: [.dataSet])
+                try await assign(client, dataset: persistent, like: before.dataSetReference, onto: reserved)
                 let readBack = try await client.rcbValues(urcb)
                 #expect(
                     readBack.dataSetReference?.contains("KjDs\(suffix)") == true,
                     "URCB DatSet is \(String(describing: readBack.dataSetReference))"
                 )
-                pointed.rptEna = true
-                try await client.apply(pointed, mask: [.rptEna])
-                pointed.rptEna = false
-                try await client.apply(pointed, mask: [.rptEna])
+                var enabled = reserved
+                enabled.rptEna = true
+                enabled.dataSetReference = readBack.dataSetReference
+                try await client.apply(enabled, mask: [.rptEna])
+                enabled.rptEna = false
+                try await client.apply(enabled, mask: [.rptEna])
 
-                pointed.dataSetReference = association
-                try await client.apply(pointed, mask: [.dataSet])
+                try await assign(client, dataset: association, like: before.dataSetReference, onto: reserved)
                 let associationRead = try await client.rcbValues(urcb)
                 #expect(
                     associationRead.dataSetReference?.contains("Kj\(suffix)") == true,
@@ -169,6 +168,39 @@ struct DynamicDatasetIntegrationTests {
         default:
             throw TestFailure("NamPlt.vendor is \(original), expected a string")
         }
+    }
+
+    /// The server may store DatSet as `LD/LN$Name` or `LD/LN.Name`. Try the
+    /// form that matches the RCB's current reference first.
+    private func assign(
+        _ client: IEDClient,
+        dataset: String,
+        like current: String?,
+        onto settings: RCBSettings
+    ) async throws {
+        var forms = [dataset]
+        if !dataset.hasPrefix("@"),
+           let slash = dataset.firstIndex(of: "/"),
+           let dot = dataset[dataset.index(after: slash)...].firstIndex(of: ".") {
+            var mms = dataset
+            mms.replaceSubrange(dot...dot, with: "$")
+            forms.append(mms)
+        }
+        if let current, current.contains("$") {
+            forms.reverse()
+        }
+        var last: Error = TestFailure("could not assign \(dataset)")
+        for form in forms {
+            var updated = settings
+            updated.dataSetReference = form
+            do {
+                try await client.apply(updated, mask: [.dataSet])
+                return
+            } catch {
+                last = error
+            }
+        }
+        throw last
     }
 
     private func restore(_ client: IEDClient, to before: RCBSettings) async throws {
