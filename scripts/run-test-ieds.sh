@@ -66,7 +66,7 @@ start_one() {
 
 # server_example_files serves ./vmd-filestore/ and server_example_logging
 # creates log_status.db, both relative to the process working directory.
-# A new push retriggers CI if a queued macOS job is cancelled before it starts.
+# A later push starts a new CI run when a queued macOS job is cancelled.
 start_in_dir() {
     local name="$1" binary="$2" port="$3" workdir="$4"
     if [ -f "$RUN_DIR/$name.pid" ] && kill -0 "$(cat "$RUN_DIR/$name.pid")" 2>/dev/null; then
