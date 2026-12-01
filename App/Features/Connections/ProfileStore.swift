@@ -69,15 +69,26 @@ public final class ProfileStore {
 
     @discardableResult
     public func add(_ profile: ConnectionProfile) -> ConnectionProfile {
-        profiles.append(profile)
+        let stored = withoutSecrets(profile)
+        profiles.append(stored)
         sortAndSave()
-        return profile
+        return stored
     }
 
     public func update(_ profile: ConnectionProfile) {
         guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else { return }
-        profiles[index] = profile
+        profiles[index] = withoutSecrets(profile)
         sortAndSave()
+    }
+
+    /// The stored profile list holds paths and flags only. Passwords, TLS
+    /// passphrases and key bytes stay in the Keychain (NFR-SEC-04).
+    private func withoutSecrets(_ profile: ConnectionProfile) -> ConnectionProfile {
+        var stored = profile
+        stored.password = nil
+        stored.tlsPrivateKeyPassphrase = nil
+        stored.tlsPrivateKeyData = nil
+        return stored
     }
 
     public func delete(_ profile: ConnectionProfile) {
